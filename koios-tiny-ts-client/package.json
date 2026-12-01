@@ -1,14 +1,14 @@
 {
   "name": "cardano-koios-client",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "TypeScript client for XRAY/Graph Koios Tiny API and original Koios.REST API",
   "author": "XRAY/Network <hello@xray.app>",
   "homepage": "https://xray.app",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xray-network/xray.git",
-    "directory": "mini-app-graph-services/koios-tiny-ts-client"
+    "url": "git+https://github.com/xray-network/xray-mini-app-graph-services.git",
+    "directory": "koios-tiny-ts-client"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

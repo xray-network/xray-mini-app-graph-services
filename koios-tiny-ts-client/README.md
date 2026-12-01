@@ -48,7 +48,18 @@ Regenerate the OpenAPI client schema with:
 yarn schema
 ```
 
-After regenerating, fix any non-nullable wrappers and `unknown` type errors as needed.
+This downloads the Koios OpenAPI spec from XRAY/Graph and writes `src/schema/schema.ts`. To generate
+from another spec, pass a URL or a local JSON file: `yarn schema ./openapi.json`.
+
+The generator normalizes the spec before converting it, so the output needs no manual edits:
+
+- Nullable fields written as `anyOf: [{ type: X }, { type: "null" }]` keep their item and property
+  types.
+- Schemas with `items` or `properties` but no `type` get the missing type.
+- References into another schema's fields are inlined, so nullable parents don't break the types.
+- Free-form JSON objects (metadata, datums, cost models) are typed `Record<string, unknown>`.
+
+Do not edit `schema.ts` by hand: regenerate it instead.
 
 ## API URLs
 

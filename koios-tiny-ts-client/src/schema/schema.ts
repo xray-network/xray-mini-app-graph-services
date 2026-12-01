@@ -2061,18 +2061,42 @@ export type components = {
     schemas: {
         /** @description Current tip of the chain */
         tip: {
-            hash?: components["schemas"]["blocks"][number]["hash"];
-            era?: components["schemas"]["era_summaries"][number]["era"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            abs_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            hash?: string;
+            /**
+             * @description Cardano Era
+             * @example Conway
+             */
+            era?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            abs_slot?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
             /**
              * @deprecated
              * @description DEPRECATED!! Use Block height instead
              * @example 1794506
              */
             block_no?: number;
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
         }[];
         /** @description Information about each era on the network alongwith it's start epoch */
         era_summaries: {
@@ -2081,8 +2105,16 @@ export type components = {
              * @example Conway
              */
             era?: string;
-            protocol_major?: components["schemas"]["epoch_params"][number]["protocol_major"];
-            protocol_minor?: components["schemas"]["epoch_params"][number]["protocol_minor"];
+            /**
+             * @description The protocol major version
+             * @example 10
+             */
+            protocol_major?: number | null;
+            /**
+             * @description The protocol minor version
+             * @example 0
+             */
+            protocol_minor?: number | null;
             /**
              * @description Protocol name that denotes  collection of features sitting between consensus and ledger layer
              * @example Praos
@@ -2098,9 +2130,21 @@ export type components = {
              * @example Plomin HF
              */
             notes?: string;
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-            first_block_time?: components["schemas"]["epoch_info"][number]["first_block_time"];
-            first_block_hash?: components["schemas"]["epoch_params"][number]["block_hash"];
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
+            /**
+             * @description UNIX timestamp of the epoch's first block
+             * @example 1506635091
+             */
+            first_block_time?: number;
+            /**
+             * @description The hash of the first block where these parameters are valid
+             * @example f9dc2a2fc3a2db09a71af007a740261de585afc9e3022b8e30535592ff4dd9e5
+             */
+            first_block_hash?: string;
         }[];
         /** @description Array of genesis parameters used to start each era on chain */
         genesis: {
@@ -2235,10 +2279,26 @@ export type components = {
         }[];
         /** @description Array of unique param update proposals submitted on chain */
         param_updates: {
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
             /**
              * @description JSON encoded data with details about the parameter update
              * @example {
@@ -2275,44 +2335,155 @@ export type components = {
          *       "utxoCostPerByte": 4310
          *     }
          */
-        cli_protocol_params: Record<string, never>;
+        cli_protocol_params: Record<string, unknown>;
         /** @description Array of withdrawals from reserves/treasury against stake accounts */
         reserve_withdrawals: {
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            amount?: components["schemas"]["pool_delegators"][number]["amount"];
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Current delegator live stake (in number)
+             * @example 64328591517480
+             */
+            amount?: string;
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             /** @description Epoch where amount is earned */
-            earned_epoch?: components["schemas"]["epoch_info"][number]["epoch_no"];
+            earned_epoch?: number;
             /** @description Epoch where the earned amount can be spent */
-            spendable_epoch?: components["schemas"]["epoch_info"][number]["epoch_no"];
+            spendable_epoch?: number;
         }[];
         /** @description Array of pool IDs and tickers */
         pool_list: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            pool_id_hex?: components["schemas"]["pool_info"][number]["pool_id_hex"];
-            active_epoch_no?: components["schemas"]["pool_info"][number]["active_epoch_no"];
-            margin?: components["schemas"]["pool_info"][number]["margin"];
-            fixed_cost?: components["schemas"]["pool_info"][number]["fixed_cost"];
-            pledge?: components["schemas"]["pool_info"][number]["pledge"];
-            deposit?: components["schemas"]["pool_info"][number]["deposit"];
-            reward_addr?: components["schemas"]["pool_info"][number]["reward_addr"];
-            owners?: components["schemas"]["pool_info"][number]["owners"];
-            relays?: components["schemas"]["pool_info"][number]["relays"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            /**
+             * @description Pool ID (Hex format)
+             * @example a532904ca60e13e88437b58e7c6ff66b8d5e7ec8d3f4b9e4be7820ec
+             */
+            pool_id_hex?: string;
+            /**
+             * @description Epoch number in which the update becomes active
+             * @example 324
+             */
+            active_epoch_no?: number | null;
+            /**
+             * @description Margin (decimal format)
+             * @example 0.1
+             */
+            margin?: number | null;
+            /**
+             * @description Pool fixed cost per epoch
+             * @example 500000000
+             */
+            fixed_cost?: string | null;
+            /**
+             * @description Pool pledge in number
+             * @example 64000000000000
+             */
+            pledge?: string | null;
+            /**
+             * @description Pool's registration deposit in number
+             * @example 500000000
+             */
+            deposit?: string | null;
+            /**
+             * @description Pool reward address
+             * @example stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
+             */
+            reward_addr?: string | null;
+            owners?: string[] | null;
+            relays?: {
+                /**
+                 * @description DNS name of the relay (nullable)
+                 * @example relays-new.cardano-mainnet.iohk.io
+                 */
+                dns?: string | null;
+                /**
+                 * @description DNS service name of the relay (nullable)
+                 * @example biostakingpool3.hopto.org
+                 */
+                srv?: string | null;
+                /**
+                 * @description IPv4 address of the relay (nullable)
+                 * @example 54.220.20.40
+                 */
+                ipv4?: string | null;
+                /**
+                 * @description IPv6 address of the relay (nullable)
+                 * @example 2604:ed40:1000:1711:6082:78ff:fe0c:ebf
+                 */
+                ipv6?: string | null;
+                /**
+                 * @description Port number of the relay (nullable)
+                 * @example 6000
+                 */
+                port?: number | null;
+            }[];
             /**
              * @description Pool ticker
              * @example AHL
              */
             ticker?: string | null;
-            pool_group?: components["schemas"]["pool_groups"][number]["pool_group"];
-            meta_url?: components["schemas"]["pool_info"][number]["meta_url"];
-            meta_hash?: components["schemas"]["pool_info"][number]["meta_hash"];
-            pool_status?: components["schemas"]["pool_info"][number]["pool_status"];
-            active_stake?: components["schemas"]["pool_info"][number]["active_stake"];
-            retiring_epoch?: components["schemas"]["pool_info"][number]["retiring_epoch"];
+            /**
+             * @description A group that the pool was identified to be associated with
+             * @example IOG
+             */
+            pool_group?: string | null;
+            /**
+             * @description Pool metadata URL
+             * @example https://pools.iohk.io/IOGP.json
+             */
+            meta_url?: string | null;
+            /**
+             * @description Pool metadata hash
+             * @example 37eb004c0dd8a221ac3598ca1c6d6257fb5207ae9857b7c163ae0f39259d6cc0
+             */
+            meta_hash?: string | null;
+            /**
+             * @description Pool status
+             * @example registered
+             * @enum {string}
+             */
+            pool_status?: "registered" | "retiring" | "retired";
+            /**
+             * @description Amount of delegated stake to this pool at the time of epoch snapshot
+             * @example 64328627680963
+             */
+            active_stake?: string | null;
+            /**
+             * @description Announced retiring epoch (nullable)
+             * @example null
+             */
+            retiring_epoch?: number | null;
         }[];
         /** @description Array of pool history information */
         pool_history_info: {
@@ -2321,7 +2492,11 @@ export type components = {
              * @example 312
              */
             epoch_no?: number;
-            active_stake?: components["schemas"]["pool_info"][number]["active_stake"];
+            /**
+             * @description Amount of delegated stake to this pool at the time of epoch snapshot
+             * @example 64328627680963
+             */
+            active_stake?: string | null;
             /**
              * @description Active stake for the pool, expressed as a percentage of total active stake on network
              * @example 13.512182543475783
@@ -2375,15 +2550,31 @@ export type components = {
         }[];
         /** @description Array of pool owner's stake history */
         pool_owner_history: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
             /**
              * @description Individual Stake account registered as (one of the) pool owner(s)
              * @example stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
              */
             stake_address?: string;
-            declared_pledge?: components["schemas"]["pool_info"][number]["pledge"];
-            epoch?: components["schemas"]["pool_history_info"][number]["epoch_no"];
-            active_stake?: components["schemas"]["pool_info"][number]["active_stake"];
+            /**
+             * @description Pool pledge in number
+             * @example 64000000000000
+             */
+            declared_pledge?: string | null;
+            /**
+             * @description Epoch for which the pool history data is shown
+             * @example 312
+             */
+            epoch?: number;
+            /**
+             * @description Amount of delegated stake to this pool at the time of epoch snapshot
+             * @example 64328627680963
+             */
+            active_stake?: string | null;
         }[];
         /** @description Array of pool information */
         pool_info: {
@@ -2397,7 +2588,11 @@ export type components = {
              * @example a532904ca60e13e88437b58e7c6ff66b8d5e7ec8d3f4b9e4be7820ec
              */
             pool_id_hex?: string;
-            active_epoch_no?: components["schemas"]["pool_updates"][number]["active_epoch_no"];
+            /**
+             * @description Epoch number in which the update becomes active
+             * @example 324
+             */
+            active_epoch_no?: number | null;
             /**
              * @description Pool VRF key hash
              * @example 25efdad1bc12944d38e4e3c26c43565bec84973a812737b163b289e87d0d5ed3
@@ -2433,7 +2628,7 @@ export type components = {
              * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
              */
             reward_addr_delegated_drep?: string | null;
-            owners?: unknown[] | null;
+            owners?: string[] | null;
             relays?: {
                 /**
                  * @description DNS name of the relay (nullable)
@@ -2492,7 +2687,7 @@ export type components = {
                  * @example Our mission is to provide economic identity to the billions of people who lack it. IOHK will not use the IOHK ticker.
                  */
                 description?: string;
-            } | Record<string, never> | null;
+            } | null;
             /**
              * @description Pool status
              * @example registered
@@ -2566,7 +2761,11 @@ export type components = {
              * @example 324
              */
             epoch_no?: number;
-            nonce?: components["schemas"]["epoch_params"][number]["nonce"];
+            /**
+             * @description The nonce value for this epoch
+             * @example 01304ddf5613166be96fce27be110747f2c8fcb38776618ee79225ccb59b81e2
+             */
+            nonce?: string | null;
             /**
              * @description Pool's Active Stake for the given epoch
              * @example 100000000000
@@ -2580,7 +2779,11 @@ export type components = {
         }[];
         /** @description Array of live pool delegators */
         pool_delegators: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             /**
              * @description Current delegator live stake (in number)
              * @example 64328591517480
@@ -2599,75 +2802,318 @@ export type components = {
         }[];
         /** @description Array of pool registrations/retirements */
         pool_registrations: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            active_epoch_no?: components["schemas"]["pool_updates"][number]["active_epoch_no"];
-        }[];
-        /** @description Array of pool delegators (historical) */
-        pool_delegators_history: unknown[] | null;
-        /** @description Array of pool delegators that are invalid for the specified epoch */
-        pool_invalid_delegators: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-        }[];
-        /** @description Array of blocks created by pool */
-        pool_blocks: {
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            abs_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-        }[];
-        /** @description Array of historical pool updates */
-        pool_updates: {
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            pool_id_hex?: components["schemas"]["pool_info"][number]["pool_id_hex"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
             /**
              * @description Epoch number in which the update becomes active
              * @example 324
              */
             active_epoch_no?: number | null;
-            vrf_key_hash?: components["schemas"]["pool_info"][number]["vrf_key_hash"];
-            margin?: components["schemas"]["pool_info"][number]["margin"];
-            fixed_cost?: components["schemas"]["pool_info"][number]["fixed_cost"];
-            pledge?: components["schemas"]["pool_info"][number]["pledge"];
-            reward_addr?: components["schemas"]["pool_info"][number]["reward_addr"];
-            owners?: components["schemas"]["pool_info"][number]["owners"];
-            relays?: components["schemas"]["pool_info"][number]["relays"];
-            meta_url?: components["schemas"]["pool_info"][number]["meta_url"];
-            meta_hash?: components["schemas"]["pool_info"][number]["meta_hash"];
-            meta_json?: components["schemas"]["pool_info"][number]["meta_json"];
+        }[];
+        /** @description Array of pool delegators (historical) */
+        pool_delegators_history: {
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
+            /**
+             * @description Current delegator live stake (in number)
+             * @example 64328591517480
+             */
+            amount?: string;
+            /**
+             * @description Epoch number for the delegation history
+             * @example 324
+             */
+            epoch_no?: number;
+        }[] | null;
+        /** @description Array of pool delegators that are invalid for the specified epoch */
+        pool_invalid_delegators: {
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
+        }[];
+        /** @description Array of blocks created by pool */
+        pool_blocks: {
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            abs_slot?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+        }[];
+        /** @description Array of historical pool updates */
+        pool_updates: {
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            /**
+             * @description Pool ID (Hex format)
+             * @example a532904ca60e13e88437b58e7c6ff66b8d5e7ec8d3f4b9e4be7820ec
+             */
+            pool_id_hex?: string;
+            /**
+             * @description Epoch number in which the update becomes active
+             * @example 324
+             */
+            active_epoch_no?: number | null;
+            /**
+             * @description Pool VRF key hash
+             * @example 25efdad1bc12944d38e4e3c26c43565bec84973a812737b163b289e87d0d5ed3
+             */
+            vrf_key_hash?: string | null;
+            /**
+             * @description Margin (decimal format)
+             * @example 0.1
+             */
+            margin?: number | null;
+            /**
+             * @description Pool fixed cost per epoch
+             * @example 500000000
+             */
+            fixed_cost?: string | null;
+            /**
+             * @description Pool pledge in number
+             * @example 64000000000000
+             */
+            pledge?: string | null;
+            /**
+             * @description Pool reward address
+             * @example stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
+             */
+            reward_addr?: string | null;
+            owners?: string[] | null;
+            relays?: {
+                /**
+                 * @description DNS name of the relay (nullable)
+                 * @example relays-new.cardano-mainnet.iohk.io
+                 */
+                dns?: string | null;
+                /**
+                 * @description DNS service name of the relay (nullable)
+                 * @example biostakingpool3.hopto.org
+                 */
+                srv?: string | null;
+                /**
+                 * @description IPv4 address of the relay (nullable)
+                 * @example 54.220.20.40
+                 */
+                ipv4?: string | null;
+                /**
+                 * @description IPv6 address of the relay (nullable)
+                 * @example 2604:ed40:1000:1711:6082:78ff:fe0c:ebf
+                 */
+                ipv6?: string | null;
+                /**
+                 * @description Port number of the relay (nullable)
+                 * @example 6000
+                 */
+                port?: number | null;
+            }[];
+            /**
+             * @description Pool metadata URL
+             * @example https://pools.iohk.io/IOGP.json
+             */
+            meta_url?: string | null;
+            /**
+             * @description Pool metadata hash
+             * @example 37eb004c0dd8a221ac3598ca1c6d6257fb5207ae9857b7c163ae0f39259d6cc0
+             */
+            meta_hash?: string | null;
+            meta_json?: {
+                /**
+                 * @description Pool name
+                 * @example Input Output Global (IOHK) - Private
+                 */
+                name?: string;
+                /**
+                 * @description Pool ticker
+                 * @example IOGP
+                 */
+                ticker?: string;
+                /**
+                 * @description Pool homepage URL
+                 * @example https://iohk.io
+                 */
+                homepage?: string;
+                /**
+                 * @description Pool description
+                 * @example Our mission is to provide economic identity to the billions of people who lack it. IOHK will not use the IOHK ticker.
+                 */
+                description?: string;
+            } | null;
             /**
              * @description Type of update task
              * @example registration
              * @enum {string}
              */
             update_type?: "registration" | "deregistration";
-            retiring_epoch?: components["schemas"]["pool_info"][number]["retiring_epoch"];
+            /**
+             * @description Announced retiring epoch (nullable)
+             * @example null
+             */
+            retiring_epoch?: number | null;
         }[];
         /** @description Array of pool relay information */
         pool_relays: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            relays?: components["schemas"]["pool_info"][number]["relays"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            relays?: {
+                /**
+                 * @description DNS name of the relay (nullable)
+                 * @example relays-new.cardano-mainnet.iohk.io
+                 */
+                dns?: string | null;
+                /**
+                 * @description DNS service name of the relay (nullable)
+                 * @example biostakingpool3.hopto.org
+                 */
+                srv?: string | null;
+                /**
+                 * @description IPv4 address of the relay (nullable)
+                 * @example 54.220.20.40
+                 */
+                ipv4?: string | null;
+                /**
+                 * @description IPv6 address of the relay (nullable)
+                 * @example 2604:ed40:1000:1711:6082:78ff:fe0c:ebf
+                 */
+                ipv6?: string | null;
+                /**
+                 * @description Port number of the relay (nullable)
+                 * @example 6000
+                 */
+                port?: number | null;
+            }[];
         }[];
         /** @description Array of pool metadata */
         pool_metadata: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            meta_url?: components["schemas"]["pool_info"][number]["meta_url"];
-            meta_hash?: components["schemas"]["pool_info"][number]["meta_hash"];
-            meta_json?: components["schemas"]["pool_info"][number]["meta_json"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            /**
+             * @description Pool metadata URL
+             * @example https://pools.iohk.io/IOGP.json
+             */
+            meta_url?: string | null;
+            /**
+             * @description Pool metadata hash
+             * @example 37eb004c0dd8a221ac3598ca1c6d6257fb5207ae9857b7c163ae0f39259d6cc0
+             */
+            meta_hash?: string | null;
+            meta_json?: {
+                /**
+                 * @description Pool name
+                 * @example Input Output Global (IOHK) - Private
+                 */
+                name?: string;
+                /**
+                 * @description Pool ticker
+                 * @example IOGP
+                 */
+                ticker?: string;
+                /**
+                 * @description Pool homepage URL
+                 * @example https://iohk.io
+                 */
+                homepage?: string;
+                /**
+                 * @description Pool description
+                 * @example Our mission is to provide economic identity to the billions of people who lack it. IOHK will not use the IOHK ticker.
+                 */
+                description?: string;
+            } | null;
         }[];
         /** @description Array of valid calidus keys for all pools */
         pool_calidus_keys: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            pool_status?: components["schemas"]["pool_info"][number]["pool_status"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            /**
+             * @description Pool status
+             * @example registered
+             * @enum {string}
+             */
+            pool_status?: "registered" | "retiring" | "retired";
             /**
              * @description Unique nonce for pool's calidus key registration as per CIP-88
              * @example 150720822
@@ -2683,10 +3129,26 @@ export type components = {
              * @example calidus158w8ft8k4endw5q6m0rx2myl2ldvw5f5d8xmwyem6529fcgn575zh
              */
             calidus_id_bech32?: string;
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Epoch number
+             * @example 294
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
             /**
              * @description Flag to show if the pool has active calidus key as registered
              * @example true
@@ -2700,13 +3162,21 @@ export type components = {
         }[];
         /** @description Array of pools with their corresponding group information */
         pool_groups: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
             /**
              * @description A group that the pool was identified to be associated with
              * @example IOG
              */
             pool_group?: string | null;
-            ticker?: NonNullable<components["schemas"]["pool_info"][number]["meta_json"]>["ticker"];
+            /**
+             * @description Pool ticker
+             * @example IOGP
+             */
+            ticker?: string;
             /**
              * @description The pool's group identification as per adastat.net
              * @example iohk.io
@@ -2725,7 +3195,11 @@ export type components = {
              * @example 294
              */
             epoch_no?: number;
-            era?: components["schemas"]["era_summaries"][number]["era"];
+            /**
+             * @description Cardano Era
+             * @example Conway
+             */
+            era?: string;
             /**
              * @description Total output value across all transactions in epoch
              * @example 15432725054364942
@@ -2789,7 +3263,11 @@ export type components = {
              * @example 294
              */
             epoch_no?: number;
-            era?: components["schemas"]["era_summaries"][number]["era"];
+            /**
+             * @description Cardano Era
+             * @example Conway
+             */
+            era?: string;
             /**
              * @description The 'a' parameter to calculate the minimum transaction fee
              * @example 44
@@ -2898,7 +3376,7 @@ export type components = {
              * @description The per language cost model in JSON
              * @example null
              */
-            cost_models?: Record<string, never> | null;
+            cost_models?: Record<string, unknown> | null;
             /**
              * Format: double
              * @description The per word cost of script memory usage
@@ -3074,7 +3552,11 @@ export type components = {
              * @example 2
              */
             proto_minor?: number;
-            era?: components["schemas"]["era_summaries"][number]["era"];
+            /**
+             * @description Cardano Era
+             * @example Conway
+             */
+            era?: string;
             /**
              * @description Amount of blocks with specified major and protocol combination
              * @example 2183
@@ -3138,8 +3620,16 @@ export type components = {
              * @example 5
              */
             op_cert_counter?: number;
-            proto_major?: components["schemas"]["epoch_params"][number]["protocol_major"];
-            proto_minor?: components["schemas"]["epoch_params"][number]["protocol_minor"];
+            /**
+             * @description The protocol major version
+             * @example 10
+             */
+            proto_major?: number | null;
+            /**
+             * @description The protocol minor version
+             * @example 0
+             */
+            proto_minor?: number | null;
             /**
              * @description Previous Hash of the current block
              * @example 7eb8d62f9d6a5e7cf2d9635f0b531d2693fef55a717894e3a97baf6183b8d189
@@ -3148,25 +3638,81 @@ export type components = {
         }[];
         /** @description Array of detailed block information */
         block_info: {
-            hash?: components["schemas"]["blocks"][number]["hash"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            era?: components["schemas"]["era_summaries"][number]["era"];
-            abs_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_size?: components["schemas"]["blocks"][number]["block_size"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            tx_count?: components["schemas"]["blocks"][number]["tx_count"];
-            vrf_key?: components["schemas"]["blocks"][number]["vrf_key"];
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            hash?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Cardano Era
+             * @example Conway
+             */
+            era?: string;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            abs_slot?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Block size in bytes
+             * @example 2433
+             */
+            block_size?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Number of transactions in the block
+             * @example 2
+             */
+            tx_count?: number;
+            /**
+             * @description VRF key of the block producer
+             * @example vrf_vk1400ju08429se790upcvurdyqrhl8rhm7spm2jxg0lfnedqeaexfq7jsf2x
+             */
+            vrf_key?: string;
             /**
              * @description Hash of the block producers' operational certificate
              * @example 16bfc28a7127d11805fe02df67f8c3909ab7e2e2cd81b6954d90eeff1938614c
              */
             op_cert?: string;
-            op_cert_counter?: components["schemas"]["blocks"][number]["op_cert_counter"];
-            pool?: components["schemas"]["blocks"][number]["pool"];
-            proto_major?: components["schemas"]["epoch_params"][number]["protocol_major"];
-            proto_minor?: components["schemas"]["epoch_params"][number]["protocol_minor"];
+            /**
+             * @description Counter value of the operational certificate used to create this block
+             * @example 5
+             */
+            op_cert_counter?: number;
+            /**
+             * @description Pool ID in bech32 format (null for pre-Shelley blocks)
+             * @example pool13m26ky08vz205232k20u8ft5nrg8u68klhn0xfsk9m4gsqsc44v
+             */
+            pool?: string | null;
+            /**
+             * @description The protocol major version
+             * @example 10
+             */
+            proto_major?: number | null;
+            /**
+             * @description The protocol minor version
+             * @example 0
+             */
+            proto_minor?: number | null;
             /**
              * @description Total output of the block (in number)
              * @example 92384672389
@@ -3195,123 +3741,1089 @@ export type components = {
         }[];
         /** @description Array of transactions hashes */
         block_txs: {
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
         }[];
         /** @description Array of raw transaction(s) in CBOR format */
         block_tx_cbor: {
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            absolute_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            tx_timestamp?: components["schemas"]["tx_info"][number]["tx_timestamp"];
-            cbor?: components["schemas"]["tx_cbor"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            absolute_slot?: number;
+            /**
+             * @description UNIX timestamp of the transaction
+             * @example 1506635091
+             */
+            tx_timestamp?: number;
+            /** @description CBOR encoded raw transaction. */
+            cbor?: string;
         }[];
         /** @description Array of detailed information about transaction(s) */
         block_tx_info: {
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            absolute_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            tx_timestamp?: components["schemas"]["tx_info"][number]["tx_timestamp"];
-            tx_block_index?: components["schemas"]["tx_info"][number]["tx_block_index"];
-            tx_size?: components["schemas"]["tx_info"][number]["tx_size"];
-            total_output?: components["schemas"]["tx_info"][number]["total_output"];
-            fee?: components["schemas"]["tx_info"][number]["fee"];
-            treasury_donation?: components["schemas"]["tx_info"][number]["treasury_donation"];
-            deposit?: components["schemas"]["tx_info"][number]["deposit"];
-            invalid_before?: components["schemas"]["tx_info"][number]["invalid_before"];
-            invalid_after?: components["schemas"]["tx_info"][number]["invalid_after"];
-            collateral_inputs?: components["schemas"]["tx_info"][number]["collateral_inputs"];
-            collateral_output?: components["schemas"]["tx_info"][number]["collateral_output"];
-            reference_inputs?: components["schemas"]["tx_info"][number]["reference_inputs"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            absolute_slot?: number;
+            /**
+             * @description UNIX timestamp of the transaction
+             * @example 1506635091
+             */
+            tx_timestamp?: number;
+            /**
+             * @description Index of transaction within block
+             * @example 6
+             */
+            tx_block_index?: number;
+            /**
+             * @description Size in bytes of transaction
+             * @example 391
+             */
+            tx_size?: number;
+            /**
+             * @description Total sum of all transaction outputs (in numbers)
+             * @example 157832856
+             */
+            total_output?: string;
+            /**
+             * @description Total Transaction fee (in numbers)
+             * @example 172761
+             */
+            fee?: string;
+            /**
+             * @description Total Donation to on-chain treasury (in numbers)
+             * @example 0
+             */
+            treasury_donation?: string;
+            /**
+             * @description Total Deposits included in transaction (for example, if it is registering a pool/key)
+             * @example 0
+             */
+            deposit?: string;
+            /**
+             * @description Slot before which transaction cannot be validated (if supplied, else null)
+             * @example 42331172
+             */
+            invalid_before?: string | null;
+            /**
+             * @description Slot after which transaction cannot be validated
+             * @example 42332172
+             */
+            invalid_after?: string | null;
+            /** @description An array of collateral inputs needed for smart contracts in case of contract failure */
+            collateral_inputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[] | null;
+            /** @description A collateral output for change if the smart contract fails to execute and collateral inputs are spent. (CIP-40) */
+            collateral_output?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description Brief asset description from ledger */
+                asset_list?: unknown[];
+            }[] | null;
+            /** @description An array of reference inputs. A reference input allows looking at an output without spending it. (CIP-31) */
+            reference_inputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[] | null;
             /** @description An array of UTxO inputs spent in the transaction */
-            inputs?: components["schemas"]["tx_info"][number]["outputs"] | null;
-            outputs?: components["schemas"]["tx_info"][number]["outputs"];
-            withdrawals?: components["schemas"]["tx_info"][number]["withdrawals"];
-            assets_minted?: components["schemas"]["tx_info"][number]["assets_minted"];
-            metadata?: NonNullable<components["schemas"]["tx_metadata"]>[number];
-            certificates?: components["schemas"]["tx_info"][number]["certificates"];
-            native_scripts?: components["schemas"]["tx_info"][number]["native_scripts"];
-            plutus_contracts?: components["schemas"]["tx_info"][number]["plutus_contracts"];
+            inputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[] | null;
+            /** @description An array of UTxO outputs created by the transaction */
+            outputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[];
+            /** @description Array of withdrawals with-in a transaction */
+            withdrawals?: {
+                /**
+                 * @description Withdrawal amount (in numbers)
+                 * @example 9845162
+                 */
+                amount?: string;
+                /**
+                 * @description A Cardano staking address (reward account, bech32 encoded)
+                 * @example stake1uxggf4shfvpghcangm67ky0q4zlc3xn7gezy0auhxczu3pslm9wrj
+                 */
+                stake_addr?: string;
+            }[] | null;
+            /** @description Array of minted assets with-in a transaction */
+            assets_minted?: {
+                /**
+                 * @description Asset Policy ID (hex)
+                 * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                 */
+                policy_id?: string;
+                /**
+                 * @description Asset Name (hex)
+                 * @example 444f4e545350414d
+                 */
+                asset_name?: string | null;
+                /**
+                 * @description The CIP14 fingerprint of the asset
+                 * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                 */
+                fingerprint?: string;
+                /** @example 0 */
+                decimals?: number;
+                /**
+                 * @description Quantity of minted assets (negative on burn)
+                 * @example 1
+                 */
+                quantity?: string;
+            }[] | null;
+            /**
+             * @description A JSON array containing details about metadata within transaction
+             * @example {
+             *       "721": {
+             *         "version": 1,
+             *         "copyright": "...",
+             *         "publisher": [
+             *           "p...o"
+             *         ],
+             *         "4bf184e01e0f163296ab253edd60774e2d34367d0e7b6cbc689b567d": {}
+             *       }
+             *     }
+             */
+            metadata?: Record<string, unknown> | null;
+            /** @description Certificates present with-in a transaction (if any) */
+            certificates?: {
+                /**
+                 * @description Certificate index
+                 * @example 0
+                 */
+                index?: number | null;
+                /**
+                 * @description Type of certificate (could be delegation, stake_registration, stake_deregistraion, pool_update, pool_retire, param_proposal, reserve_MIR, treasury_MIR)
+                 * @example delegation
+                 */
+                type?: string;
+                /**
+                 * @description A JSON array containing information from the certificate
+                 * @example {
+                 *       "stake_address": "stake1uxggf4shfvpghcangm67ky0q4zlc3xn7gezy0auhxczu3pslm9wrj",
+                 *       "pool": "pool1k53pf4wzn263c08e3wr3gttndfecm9f4uzekgctcx947vt7fh2p"
+                 *     }
+                 */
+                info?: Record<string, unknown> | null;
+            }[] | null;
+            /** @description Native scripts present in a transaction (if any) */
+            native_scripts?: {
+                /**
+                 * @description Hash of a script
+                 * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+                 */
+                script_hash?: string | null;
+                /**
+                 * @description JSON representation of the timelock script (null for other script types)
+                 * @example {
+                 *       "type": "all",
+                 *       "scripts": [
+                 *         {
+                 *           "type": "sig",
+                 *           "keyHash": "a96da581c39549aeda81f539ac3940ac0cb53657e774ca7e68f15ed9"
+                 *         },
+                 *         {
+                 *           "type": "sig",
+                 *           "keyHash": "ccfcb3fed004562be1354c837a4a4b9f4b1c2b6705229efeedd12d4d"
+                 *         },
+                 *         {
+                 *           "type": "sig",
+                 *           "keyHash": "74fcd61aecebe36aa6b6cd4314027282fa4b41c3ce8af17d9b77d0d1"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                script_json?: Record<string, unknown>;
+            }[] | null;
+            /** @description Plutus contracts present in transaction (if any) */
+            plutus_contracts?: {
+                /**
+                 * @description Plutus script address
+                 * @example addr1w999n67e86jn6xal07pzxtrmqynspgx0fwmcmpua4wc6yzsxpljz3
+                 */
+                address?: string | null;
+                /** @description Input utxo this contract spends */
+                spends_input?: {
+                    /**
+                     * @description Hash identifier of the transaction
+                     * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                     */
+                    tx_hash?: string;
+                    /**
+                     * @description Index of UTxO in the transaction
+                     * @example 0
+                     */
+                    tx_index?: number;
+                } | null;
+                /**
+                 * @description Hash of a script
+                 * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+                 */
+                script_hash?: string | null;
+                /**
+                 * @description Script bytes (cborSeq)
+                 * @example 5907f4010000332323232323232323233223232323232332232323232322223232533532533533355300712001323212330012233350052200200200100235001220011233001225335002101710010142325335333573466e3cd400488008d4020880080580544ccd5cd19b873500122001350082200101601510153500122002353500122002222222222200a101413357389201115554784f206e6f7420636f6e73756d6564000133333573466e1cd55cea8012400046644246600200600464646464646464646464646666ae68cdc39aab9d500a480008cccccccccc888888888848cccccccccc00402c02802402001c01801401000c008cd40508c8c8cccd5cd19b8735573aa0049000119910919800801801180f9aba150023019357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854028cd4050054d5d0a804999aa80bbae501635742a010666aa02eeb94058d5d0a80399a80a0109aba15006335014335502402275a6ae854014c8c8c8cccd5cd19b8735573aa00490001199109198008018011919191999ab9a3370e6aae754009200023322123300100300233502575a6ae854008c098d5d09aba2500223263533573805e05c05a05826aae7940044dd50009aba150023232323333573466e1cd55cea8012400046644246600200600466a04aeb4d5d0a80118131aba135744a004464c6a66ae700bc0b80b40b04d55cf280089baa001357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854010cd4051d71aba15003335014335502475c40026ae854008c070d5d09aba2500223263533573804e04c04a04826ae8940044d5d1280089aba25001135744a00226ae8940044d5d1280089aba25001135744a00226aae7940044dd50009aba150023232323333573466e1d400520062321222230040053019357426aae79400c8cccd5cd19b875002480108c848888c008014c06cd5d09aab9e500423333573466e1d400d20022321222230010053015357426aae7940148cccd5cd19b875004480008c848888c00c014dd71aba135573ca00c464c6a66ae7008808408007c0780740704d55cea80089baa001357426ae8940088c98d4cd5ce00d80d00c80c080c89931a99ab9c4910350543500019018135573ca00226ea8004c8004d5405888448894cd40044d400c88004884ccd401488008c010008ccd54c01c4800401401000448c88c008dd6000990009aa80b111999aab9f00125009233500830043574200460066ae880080548c8c8c8cccd5cd19b8735573aa00690001199911091998008020018011919191999ab9a3370e6aae7540092000233221233001003002301735742a00466a01c02c6ae84d5d1280111931a99ab9c01b01a019018135573ca00226ea8004d5d0a801999aa803bae500635742a00466a014eb8d5d09aba2500223263533573802e02c02a02826ae8940044d55cf280089baa0011335500175ceb44488c88c008dd5800990009aa80a11191999aab9f0022500823350073355017300635573aa004600a6aae794008c010d5d100180a09aba100111220021221223300100400312232323333573466e1d4005200023212230020033005357426aae79400c8cccd5cd19b8750024800884880048c98d4cd5ce00980900880800789aab9d500113754002464646666ae68cdc39aab9d5002480008cc8848cc00400c008c014d5d0a8011bad357426ae8940088c98d4cd5ce00800780700689aab9e5001137540024646666ae68cdc39aab9d5001480008dd71aba135573ca004464c6a66ae7003803403002c4dd500089119191999ab9a3370ea00290021091100091999ab9a3370ea00490011190911180180218031aba135573ca00846666ae68cdc3a801a400042444004464c6a66ae7004404003c0380340304d55cea80089baa0012323333573466e1d40052002200523333573466e1d40092000200523263533573801a01801601401226aae74dd5000891001091000919191919191999ab9a3370ea002900610911111100191999ab9a3370ea004900510911111100211999ab9a3370ea00690041199109111111198008048041bae35742a00a6eb4d5d09aba2500523333573466e1d40112006233221222222233002009008375c6ae85401cdd71aba135744a00e46666ae68cdc3a802a400846644244444446600c01201060186ae854024dd71aba135744a01246666ae68cdc3a8032400446424444444600e010601a6ae84d55cf280591999ab9a3370ea00e900011909111111180280418071aba135573ca018464c6a66ae7004c04804404003c03803403002c0284d55cea80209aab9e5003135573ca00426aae7940044dd50009191919191999ab9a3370ea002900111999110911998008028020019bad35742a0086eb4d5d0a8019bad357426ae89400c8cccd5cd19b875002480008c8488c00800cc020d5d09aab9e500623263533573801801601401201026aae75400c4d5d1280089aab9e500113754002464646666ae68cdc3a800a400446424460020066eb8d5d09aab9e500323333573466e1d400920002321223002003375c6ae84d55cf280211931a99ab9c009008007006005135573aa00226ea800444888c8c8cccd5cd19b8735573aa0049000119aa80518031aba150023005357426ae8940088c98d4cd5ce00480400380309aab9e5001137540029309000a490350543100112212330010030021123230010012233003300200200133512233002489209366f09fe40eaaeb17d3cb6b0b61e087d664174c39a48a986f86b2b0ba6e2a7b00480008848cc00400c0088005
+                 */
+                bytecode?: string | null;
+                /**
+                 * @description The size of the CBOR serialised script (in bytes)
+                 * @example 2039
+                 */
+                size?: number;
+                /**
+                 * @description True if the contract is valid or there is no contract
+                 * @example true
+                 */
+                valid_contract?: boolean;
+                input?: {
+                    redeemer?: {
+                        /**
+                         * @description What kind of validation this redeemer is used for
+                         * @example spend
+                         * @enum {string}
+                         */
+                        purpose?: "spend" | "mint" | "cert" | "reward";
+                        /**
+                         * @description The budget in fees to run a script - the fees depend on the ExUnits and the current prices
+                         * @example 45282
+                         */
+                        fee?: string;
+                        unit?: {
+                            /**
+                             * @description The budget in Cpu steps to run a script
+                             * @example 211535239
+                             */
+                            steps?: string | number | null;
+                            /**
+                             * @description The budget in Memory to run a script
+                             * @example 520448
+                             */
+                            mem?: string | number | null;
+                        };
+                        datum?: {
+                            /**
+                             * @description The Hash of the Plutus Data
+                             * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+                             */
+                            hash?: string | null;
+                            /**
+                             * @description Data in JSON format
+                             * @example null
+                             */
+                            value?: Record<string, unknown> | null;
+                        };
+                    };
+                    datum?: {
+                        /**
+                         * @description The Hash of the Plutus Data
+                         * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+                         */
+                        hash?: string | null;
+                        /**
+                         * @description Data in JSON format
+                         * @example null
+                         */
+                        value?: Record<string, unknown> | null;
+                    };
+                };
+            }[] | null;
         }[];
         /** @description Array of information for address(es) */
         address_list: {
-            address?: components["schemas"]["utxo_infos"][number]["address"];
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            address?: string;
             /**
              * @description Cardano address in hex format
              * @example 60f879af535c02e37bf77fb3b5f51d017229fe47995c37b9aca9e0091c
              */
             address_hex?: string;
-            has_script?: components["schemas"]["drep_info"][number]["has_script"];
-            payment_cred?: components["schemas"]["utxo_infos"][number]["payment_cred"];
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"] | null;
-            stake_address_hex?: components["schemas"]["account_list"][number]["stake_address_hex"] | null;
+            /**
+             * @description Flag which shows if this credential is a script hash
+             * @example false
+             */
+            has_script?: boolean;
+            /**
+             * @description Payment credential
+             * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+             */
+            payment_cred?: string | null;
+            stake_address?: string | null;
+            stake_address_hex?: string | null;
         }[];
         /** @description Array of information for address(es) */
         address_info: {
-            address?: components["schemas"]["utxo_infos"][number]["address"];
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            address?: string;
             /**
              * @description Sum of all UTxO values beloning to address
              * @example 10723473983
              */
             balance?: string;
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"] | null;
+            stake_address?: string | null;
             /**
              * @description Signifies whether the address is a script address
              * @example true
              */
             script_address?: boolean;
             utxo_set?: {
-                tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-                tx_index?: components["schemas"]["utxo_infos"][number]["tx_index"];
-                block_height?: components["schemas"]["blocks"][number]["block_height"];
-                block_time?: components["schemas"]["blocks"][number]["block_time"];
-                value?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["value"];
-                datum_hash?: NonNullable<components["schemas"]["script_redeemers"][number]["redeemers"]>[number]["datum_hash"];
-                inline_datum?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["inline_datum"];
-                reference_script?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["reference_script"];
-                asset_list?: components["schemas"]["utxo_infos"][number]["asset_list"];
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Block height
+                 * @example 1794506
+                 */
+                block_height?: number;
+                /**
+                 * @description UNIX timestamp of the block
+                 * @example 1704757130
+                 */
+                block_time?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description The Hash of the Plutus Data
+                 * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
             }[];
         }[];
         /** @description Array of transaction hashes */
         address_txs: {
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
         }[];
         /** @description Array of basic transaction output information */
         address_outputs: {
-            address?: components["schemas"]["utxo_infos"][number]["address"];
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            tx_index?: components["schemas"]["utxo_infos"][number]["tx_index"];
-            value?: components["schemas"]["utxo_infos"][number]["value"];
-            stake_address?: components["schemas"]["utxo_infos"][number]["stake_address"];
-            payment_cred?: components["schemas"]["utxo_infos"][number]["payment_cred"];
-            epoch_no?: components["schemas"]["utxo_infos"][number]["epoch_no"];
-            block_height?: components["schemas"]["utxo_infos"][number]["block_height"];
-            block_time?: components["schemas"]["utxo_infos"][number]["block_time"];
-            is_spent?: components["schemas"]["utxo_infos"][number]["is_spent"];
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            address?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Index of UTxO in the transaction
+             * @example 0
+             */
+            tx_index?: number;
+            /**
+             * @description Total sum of ADA on the UTxO
+             * @example 157832856
+             */
+            value?: string;
+            stake_address?: string | null;
+            /**
+             * @description Payment credential
+             * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+             */
+            payment_cred?: string | null;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description True if the UTxO has been spent
+             * @example true
+             */
+            is_spent?: boolean;
         }[];
         /** @description Array of address-owned assets */
         address_assets: {
-            address?: components["schemas"]["utxo_infos"][number]["address"];
-            policy_id?: components["schemas"]["asset_info"][number]["policy_id"];
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
-            decimals?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["decimals"];
-            quantity?: components["schemas"]["asset_addresses"][number]["quantity"];
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            address?: string;
+            /**
+             * @description Asset Policy ID (hex)
+             * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+             */
+            policy_id?: string;
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
+            /** @example 0 */
+            decimals?: number;
+            /**
+             * @description Asset balance on the payment address
+             * @example 23
+             */
+            quantity?: string;
         }[];
         /** @description Array of account (stake address) IDs */
         account_list: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             /**
              * @description Cardano staking address (reward account) in hex format
              * @example e1c865f10d66a2e375242b5ef9f05abc8840d413421982f62c35ce4fbf
@@ -3325,7 +4837,11 @@ export type components = {
         }[];
         /** @description Array of stake account information */
         account_info: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             /**
              * @description Stake address status
              * @example registered
@@ -3337,7 +4853,7 @@ export type components = {
              * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
              */
             delegated_drep?: string | null;
-            delegated_pool?: components["schemas"]["pool_list"][number]["pool_id_bech32"] | null;
+            delegated_pool?: string | null;
             /**
              * @description Total balance of the account including UTxO, rewards and MIRs (in number)
              * @example 207116800428
@@ -3386,10 +4902,16 @@ export type components = {
         }[];
         /** @description Array of reward history information */
         account_rewards: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             rewards?: {
-                earned_epoch?: components["schemas"]["reserve_withdrawals"][number]["earned_epoch"];
-                spendable_epoch?: components["schemas"]["reserve_withdrawals"][number]["spendable_epoch"];
+                /** @description Epoch where amount is earned */
+                earned_epoch?: number;
+                /** @description Epoch where the earned amount can be spent */
+                spendable_epoch?: number;
                 /** @description Amount of rewards earned (in number) */
                 amount?: string;
                 /**
@@ -3398,14 +4920,20 @@ export type components = {
                  * @enum {string}
                  */
                 type?: "member" | "leader" | "treasury" | "reserves" | "refund";
-                pool_id?: components["schemas"]["pool_list"][number]["pool_id_bech32"] | null;
+                pool_id?: string | null;
             }[];
         }[];
         /** @description Array of reward history information */
         account_reward_history: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
-            earned_epoch?: components["schemas"]["reserve_withdrawals"][number]["earned_epoch"];
-            spendable_epoch?: components["schemas"]["reserve_withdrawals"][number]["spendable_epoch"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
+            /** @description Epoch where amount is earned */
+            earned_epoch?: number;
+            /** @description Epoch where the earned amount can be spent */
+            spendable_epoch?: number;
             /** @description Amount of rewards earned (in number) */
             amount?: string;
             /**
@@ -3414,11 +4942,15 @@ export type components = {
              * @enum {string}
              */
             type?: "member" | "leader" | "treasury" | "reserves" | "refund";
-            pool_id_bech32?: components["schemas"]["pool_list"][number]["pool_id_bech32"] | null;
+            pool_id_bech32?: string | null;
         }[];
         /** @description Array of account updates information */
         account_updates: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             updates?: {
                 /**
                  * @description Type of certificate submitted
@@ -3426,41 +4958,110 @@ export type components = {
                  * @enum {string}
                  */
                 action_type?: "registration" | "delegation_pool" | "delegation_drep" | "withdrawal" | "deregistration";
-                tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-                epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-                epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-                absolute_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-                block_time?: components["schemas"]["blocks"][number]["block_time"];
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Epoch number of the block
+                 * @example 117
+                 */
+                epoch_no?: number;
+                /**
+                 * @description Slot number of the block in epoch
+                 * @example 171530
+                 */
+                epoch_slot?: number;
+                /**
+                 * @description Absolute slot number of the block
+                 * @example 49073930
+                 */
+                absolute_slot?: number;
+                /**
+                 * @description UNIX timestamp of the block
+                 * @example 1704757130
+                 */
+                block_time?: number;
             }[];
         }[];
         /** @description Array of account update history information */
         account_update_history: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
             /**
              * @description Type of certificate submitted
              * @example registration
              * @enum {string}
              */
             action_type?: "registration" | "delegation_pool" | "delegation_drep" | "withdrawal" | "deregistration";
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            absolute_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            absolute_slot?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
         }[];
         /** @description Array of payment addresses */
         account_addresses: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
-            addresses?: components["schemas"]["utxo_infos"][number]["address"][];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
+            addresses?: string[];
         }[];
         /** @description Array of assets owned by account */
         account_assets: {
-            stake_address?: components["schemas"]["account_history"][number]["stake_address"];
-            policy_id?: components["schemas"]["asset_info"][number]["policy_id"];
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
-            decimals?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["decimals"];
-            quantity?: components["schemas"]["asset_addresses"][number]["quantity"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
+            /**
+             * @description Asset Policy ID (hex)
+             * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+             */
+            policy_id?: string;
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
+            /** @example 0 */
+            decimals?: number;
+            /**
+             * @description Asset balance on the payment address
+             * @example 23
+             */
+            quantity?: string;
         }[];
         /** @description Array of active stake values per epoch */
         account_history: {
@@ -3512,12 +5113,36 @@ export type components = {
         }[];
         /** @description Array of detailed information about transaction(s) */
         tx_info: {
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            epoch_slot?: components["schemas"]["blocks"][number]["epoch_slot"];
-            absolute_slot?: components["schemas"]["blocks"][number]["abs_slot"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Slot number of the block in epoch
+             * @example 171530
+             */
+            epoch_slot?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            absolute_slot?: number;
             /**
              * @description UNIX timestamp of the transaction
              * @example 1506635091
@@ -3564,25 +5189,30 @@ export type components = {
              */
             invalid_after?: string | null;
             /** @description An array of collateral inputs needed for smart contracts in case of contract failure */
-            collateral_inputs?: components["schemas"]["tx_info"][number]["outputs"] | null;
-            /** @description A collateral output for change if the smart contract fails to execute and collateral inputs are spent. (CIP-40) */
-            collateral_output?: unknown[] | null;
-            /** @description An array of reference inputs. A reference input allows looking at an output without spending it. (CIP-31) */
-            reference_inputs?: components["schemas"]["tx_info"][number]["outputs"] | null;
-            inputs?: components["schemas"]["tx_info"][number]["outputs"];
-            /** @description An array of UTxO outputs created by the transaction */
-            outputs?: {
+            collateral_inputs?: {
                 payment_addr?: {
-                    bech32?: components["schemas"]["utxo_infos"][number]["address"];
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
                     /**
                      * @description Payment credential
                      * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
                      */
                     cred?: string;
                 };
-                stake_addr?: components["schemas"]["address_info"][number]["stake_address"];
-                tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-                tx_index?: components["schemas"]["utxo_infos"][number]["tx_index"];
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
                 /**
                  * @description Total sum of ADA on the UTxO
                  * @example 157832856
@@ -3606,8 +5236,8 @@ export type components = {
                      *       "int": 666
                      *     }
                      */
-                    value?: Record<string, never>;
-                } | Record<string, never> | null;
+                    value?: Record<string, unknown>;
+                } | null;
                 /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
                 reference_script?: {
                     /**
@@ -3634,31 +5264,757 @@ export type components = {
                      * @description Value (json)
                      * @example null
                      */
-                    value?: Record<string, never> | null;
-                } | Record<string, never> | null;
-                asset_list?: components["schemas"]["utxo_infos"][number]["asset_list"];
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[] | null;
+            /** @description A collateral output for change if the smart contract fails to execute and collateral inputs are spent. (CIP-40) */
+            collateral_output?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description Brief asset description from ledger */
+                asset_list?: unknown[];
+            }[] | null;
+            /** @description An array of reference inputs. A reference input allows looking at an output without spending it. (CIP-31) */
+            reference_inputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[] | null;
+            /** @description An array of UTxO outputs created by the transaction */
+            inputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
+            }[];
+            /** @description An array of UTxO outputs created by the transaction */
+            outputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded)
+                     * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+                /**
+                 * @description Hash of datum (if any) connected to UTxO
+                 * @example 30c16dd243324cf9d90ffcf211b9e0f2117a7dc28d17e85927dfe2af3328e5c9
+                 */
+                datum_hash?: string | null;
+                /** @description Allows datums to be attached to UTxO (CIP-32) */
+                inline_datum?: {
+                    /**
+                     * @description Datum bytes (hex)
+                     * @example 19029a
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example {
+                     *       "int": 666
+                     *     }
+                     */
+                    value?: Record<string, unknown>;
+                } | null;
+                /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+                reference_script?: {
+                    /**
+                     * @description Hash of referenced script
+                     * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                     */
+                    hash?: string;
+                    /**
+                     * @description Size in bytes
+                     * @example 14
+                     */
+                    size?: number;
+                    /**
+                     * @description Type of script
+                     * @example plutusV1
+                     */
+                    type?: string;
+                    /**
+                     * @description Script bytes (hex)
+                     * @example 4e4d01000033222220051200120011
+                     */
+                    bytes?: string;
+                    /**
+                     * @description Value (json)
+                     * @example null
+                     */
+                    value?: Record<string, unknown> | null;
+                } | null;
+                /** @description An array of assets on the UTxO */
+                asset_list?: {
+                    /**
+                     * @description Asset Policy ID (hex)
+                     * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                     */
+                    policy_id?: string;
+                    /**
+                     * @description Asset Name (hex)
+                     * @example 444f4e545350414d
+                     */
+                    asset_name?: string | null;
+                    /**
+                     * @description The CIP14 fingerprint of the asset
+                     * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                     */
+                    fingerprint?: string;
+                    /** @example 0 */
+                    decimals?: number;
+                    /**
+                     * @description Quantity of assets on the UTxO
+                     * @example 1
+                     */
+                    quantity?: string;
+                }[] | null;
             }[];
             /** @description Array of withdrawals with-in a transaction */
-            withdrawals?: unknown[] | null;
+            withdrawals?: {
+                /**
+                 * @description Withdrawal amount (in numbers)
+                 * @example 9845162
+                 */
+                amount?: string;
+                /**
+                 * @description A Cardano staking address (reward account, bech32 encoded)
+                 * @example stake1uxggf4shfvpghcangm67ky0q4zlc3xn7gezy0auhxczu3pslm9wrj
+                 */
+                stake_addr?: string;
+            }[] | null;
             /** @description Array of minted assets with-in a transaction */
-            assets_minted?: unknown[] | null;
-            metadata?: NonNullable<components["schemas"]["tx_metadata"]>[number];
+            assets_minted?: {
+                /**
+                 * @description Asset Policy ID (hex)
+                 * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                 */
+                policy_id?: string;
+                /**
+                 * @description Asset Name (hex)
+                 * @example 444f4e545350414d
+                 */
+                asset_name?: string | null;
+                /**
+                 * @description The CIP14 fingerprint of the asset
+                 * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                 */
+                fingerprint?: string;
+                /** @example 0 */
+                decimals?: number;
+                /**
+                 * @description Quantity of minted assets (negative on burn)
+                 * @example 1
+                 */
+                quantity?: string;
+            }[] | null;
+            /**
+             * @description A JSON array containing details about metadata within transaction
+             * @example {
+             *       "721": {
+             *         "version": 1,
+             *         "copyright": "...",
+             *         "publisher": [
+             *           "p...o"
+             *         ],
+             *         "4bf184e01e0f163296ab253edd60774e2d34367d0e7b6cbc689b567d": {}
+             *       }
+             *     }
+             */
+            metadata?: Record<string, unknown> | null;
             /** @description Certificates present with-in a transaction (if any) */
-            certificates?: unknown[] | null;
+            certificates?: {
+                /**
+                 * @description Certificate index
+                 * @example 0
+                 */
+                index?: number | null;
+                /**
+                 * @description Type of certificate (could be delegation, stake_registration, stake_deregistraion, pool_update, pool_retire, param_proposal, reserve_MIR, treasury_MIR)
+                 * @example delegation
+                 */
+                type?: string;
+                /**
+                 * @description A JSON array containing information from the certificate
+                 * @example {
+                 *       "stake_address": "stake1uxggf4shfvpghcangm67ky0q4zlc3xn7gezy0auhxczu3pslm9wrj",
+                 *       "pool": "pool1k53pf4wzn263c08e3wr3gttndfecm9f4uzekgctcx947vt7fh2p"
+                 *     }
+                 */
+                info?: Record<string, unknown> | null;
+            }[] | null;
             /** @description Native scripts present in a transaction (if any) */
-            native_scripts?: unknown[] | null;
+            native_scripts?: {
+                /**
+                 * @description Hash of a script
+                 * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+                 */
+                script_hash?: string | null;
+                /**
+                 * @description JSON representation of the timelock script (null for other script types)
+                 * @example {
+                 *       "type": "all",
+                 *       "scripts": [
+                 *         {
+                 *           "type": "sig",
+                 *           "keyHash": "a96da581c39549aeda81f539ac3940ac0cb53657e774ca7e68f15ed9"
+                 *         },
+                 *         {
+                 *           "type": "sig",
+                 *           "keyHash": "ccfcb3fed004562be1354c837a4a4b9f4b1c2b6705229efeedd12d4d"
+                 *         },
+                 *         {
+                 *           "type": "sig",
+                 *           "keyHash": "74fcd61aecebe36aa6b6cd4314027282fa4b41c3ce8af17d9b77d0d1"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                script_json?: Record<string, unknown>;
+            }[] | null;
             /** @description Plutus contracts present in transaction (if any) */
-            plutus_contracts?: unknown[] | null;
+            plutus_contracts?: {
+                /**
+                 * @description Plutus script address
+                 * @example addr1w999n67e86jn6xal07pzxtrmqynspgx0fwmcmpua4wc6yzsxpljz3
+                 */
+                address?: string | null;
+                /** @description Input utxo this contract spends */
+                spends_input?: {
+                    /**
+                     * @description Hash identifier of the transaction
+                     * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                     */
+                    tx_hash?: string;
+                    /**
+                     * @description Index of UTxO in the transaction
+                     * @example 0
+                     */
+                    tx_index?: number;
+                } | null;
+                /**
+                 * @description Hash of a script
+                 * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+                 */
+                script_hash?: string | null;
+                /**
+                 * @description Script bytes (cborSeq)
+                 * @example 5907f4010000332323232323232323233223232323232332232323232322223232533532533533355300712001323212330012233350052200200200100235001220011233001225335002101710010142325335333573466e3cd400488008d4020880080580544ccd5cd19b873500122001350082200101601510153500122002353500122002222222222200a101413357389201115554784f206e6f7420636f6e73756d6564000133333573466e1cd55cea8012400046644246600200600464646464646464646464646666ae68cdc39aab9d500a480008cccccccccc888888888848cccccccccc00402c02802402001c01801401000c008cd40508c8c8cccd5cd19b8735573aa0049000119910919800801801180f9aba150023019357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854028cd4050054d5d0a804999aa80bbae501635742a010666aa02eeb94058d5d0a80399a80a0109aba15006335014335502402275a6ae854014c8c8c8cccd5cd19b8735573aa00490001199109198008018011919191999ab9a3370e6aae754009200023322123300100300233502575a6ae854008c098d5d09aba2500223263533573805e05c05a05826aae7940044dd50009aba150023232323333573466e1cd55cea8012400046644246600200600466a04aeb4d5d0a80118131aba135744a004464c6a66ae700bc0b80b40b04d55cf280089baa001357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854010cd4051d71aba15003335014335502475c40026ae854008c070d5d09aba2500223263533573804e04c04a04826ae8940044d5d1280089aba25001135744a00226ae8940044d5d1280089aba25001135744a00226aae7940044dd50009aba150023232323333573466e1d400520062321222230040053019357426aae79400c8cccd5cd19b875002480108c848888c008014c06cd5d09aab9e500423333573466e1d400d20022321222230010053015357426aae7940148cccd5cd19b875004480008c848888c00c014dd71aba135573ca00c464c6a66ae7008808408007c0780740704d55cea80089baa001357426ae8940088c98d4cd5ce00d80d00c80c080c89931a99ab9c4910350543500019018135573ca00226ea8004c8004d5405888448894cd40044d400c88004884ccd401488008c010008ccd54c01c4800401401000448c88c008dd6000990009aa80b111999aab9f00125009233500830043574200460066ae880080548c8c8c8cccd5cd19b8735573aa00690001199911091998008020018011919191999ab9a3370e6aae7540092000233221233001003002301735742a00466a01c02c6ae84d5d1280111931a99ab9c01b01a019018135573ca00226ea8004d5d0a801999aa803bae500635742a00466a014eb8d5d09aba2500223263533573802e02c02a02826ae8940044d55cf280089baa0011335500175ceb44488c88c008dd5800990009aa80a11191999aab9f0022500823350073355017300635573aa004600a6aae794008c010d5d100180a09aba100111220021221223300100400312232323333573466e1d4005200023212230020033005357426aae79400c8cccd5cd19b8750024800884880048c98d4cd5ce00980900880800789aab9d500113754002464646666ae68cdc39aab9d5002480008cc8848cc00400c008c014d5d0a8011bad357426ae8940088c98d4cd5ce00800780700689aab9e5001137540024646666ae68cdc39aab9d5001480008dd71aba135573ca004464c6a66ae7003803403002c4dd500089119191999ab9a3370ea00290021091100091999ab9a3370ea00490011190911180180218031aba135573ca00846666ae68cdc3a801a400042444004464c6a66ae7004404003c0380340304d55cea80089baa0012323333573466e1d40052002200523333573466e1d40092000200523263533573801a01801601401226aae74dd5000891001091000919191919191999ab9a3370ea002900610911111100191999ab9a3370ea004900510911111100211999ab9a3370ea00690041199109111111198008048041bae35742a00a6eb4d5d09aba2500523333573466e1d40112006233221222222233002009008375c6ae85401cdd71aba135744a00e46666ae68cdc3a802a400846644244444446600c01201060186ae854024dd71aba135744a01246666ae68cdc3a8032400446424444444600e010601a6ae84d55cf280591999ab9a3370ea00e900011909111111180280418071aba135573ca018464c6a66ae7004c04804404003c03803403002c0284d55cea80209aab9e5003135573ca00426aae7940044dd50009191919191999ab9a3370ea002900111999110911998008028020019bad35742a0086eb4d5d0a8019bad357426ae89400c8cccd5cd19b875002480008c8488c00800cc020d5d09aab9e500623263533573801801601401201026aae75400c4d5d1280089aab9e500113754002464646666ae68cdc3a800a400446424460020066eb8d5d09aab9e500323333573466e1d400920002321223002003375c6ae84d55cf280211931a99ab9c009008007006005135573aa00226ea800444888c8c8cccd5cd19b8735573aa0049000119aa80518031aba150023005357426ae8940088c98d4cd5ce00480400380309aab9e5001137540029309000a490350543100112212330010030021123230010012233003300200200133512233002489209366f09fe40eaaeb17d3cb6b0b61e087d664174c39a48a986f86b2b0ba6e2a7b00480008848cc00400c0088005
+                 */
+                bytecode?: string | null;
+                /**
+                 * @description The size of the CBOR serialised script (in bytes)
+                 * @example 2039
+                 */
+                size?: number;
+                /**
+                 * @description True if the contract is valid or there is no contract
+                 * @example true
+                 */
+                valid_contract?: boolean;
+                input?: {
+                    redeemer?: {
+                        /**
+                         * @description What kind of validation this redeemer is used for
+                         * @example spend
+                         * @enum {string}
+                         */
+                        purpose?: "spend" | "mint" | "cert" | "reward";
+                        /**
+                         * @description The budget in fees to run a script - the fees depend on the ExUnits and the current prices
+                         * @example 45282
+                         */
+                        fee?: string;
+                        unit?: {
+                            /**
+                             * @description The budget in Cpu steps to run a script
+                             * @example 211535239
+                             */
+                            steps?: string | number | null;
+                            /**
+                             * @description The budget in Memory to run a script
+                             * @example 520448
+                             */
+                            mem?: string | number | null;
+                        };
+                        datum?: {
+                            /**
+                             * @description The Hash of the Plutus Data
+                             * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+                             */
+                            hash?: string | null;
+                            /**
+                             * @description Data in JSON format
+                             * @example null
+                             */
+                            value?: Record<string, unknown> | null;
+                        };
+                    };
+                    datum?: {
+                        /**
+                         * @description The Hash of the Plutus Data
+                         * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+                         */
+                        hash?: string | null;
+                        /**
+                         * @description Data in JSON format
+                         * @example null
+                         */
+                        value?: Record<string, unknown> | null;
+                    };
+                };
+            }[] | null;
             /** @description Governance votes in a transaction (if any) */
-            voting_procedures?: unknown[] | null;
+            voting_procedures?: {
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                proposal_tx_hash?: string;
+                /**
+                 * @description Index of governance proposal in transaction
+                 * @example 0
+                 */
+                proposal_index?: number;
+                /**
+                 * @description The role of the voter
+                 * @example DRep
+                 * @enum {string}
+                 */
+                voter_role?: "ConstitutionalCommittee" | "DRep" | "SPO";
+                /**
+                 * @description Voter's DRep ID (CIP-129 bech32 format), pool ID (bech32 format) or committee hot ID (CIP-129 bech32 format)
+                 * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
+                 */
+                voter?: string;
+                /**
+                 * @description Voter's DRep ID , pool ID or committee hash in hex format
+                 * @example 6e4069625cad00002da7d1fc444352e67613e895ca610bd3506bfafd
+                 */
+                voter_hex?: string;
+                /**
+                 * @description Actual Vote casted
+                 * @example Yes
+                 * @enum {string}
+                 */
+                vote?: "Yes" | "No" | "Abstain";
+            }[] | null;
             /** @description Governance proposals in a transaction (if any) */
-            proposal_procedures?: unknown[] | null;
+            proposal_procedures?: {
+                /**
+                 * @description Index of governance proposal in transaction
+                 * @example 0
+                 */
+                index?: number;
+                /**
+                 * @description Proposal Action Type
+                 * @example ParameterChange
+                 * @enum {string}
+                 */
+                type?: "ParameterChange" | "HardForkInitiation" | "TreasuryWithdrawals" | "NoConfidence" | "NewCommittee" | "NewConstitution" | "InfoAction";
+                /**
+                 * @description Description for Proposal Action
+                 * @example {"tag": "InfoAction"}
+                 */
+                description?: Record<string, unknown>;
+                /**
+                 * @description DRep's registration deposit  in number
+                 * @example 500000000
+                 */
+                deposit?: string | null;
+                /**
+                 * @description The StakeAddress index of the reward address to receive the deposit when it is repaid.
+                 * @example stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
+                 */
+                return_address?: string;
+                /** @description Shows the epoch at which this governance action is expected to expire. */
+                expiration?: number | null;
+                /**
+                 * @description A URL to a JSON payload of metadata
+                 * @example https://hornan7.github.io/Vote_Context.jsonld
+                 */
+                meta_url?: string | null;
+                /**
+                 * @description A hash of the contents of the metadata URL
+                 * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+                 */
+                meta_hash?: string | null;
+                /** @description The array of amounts withdrawn from treasury into specified stake addresses by this proposal */
+                withdrawal?: {
+                    /**
+                     * @description Cardano staking address (reward account) in bech32 format
+                     * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+                     */
+                    stake_address?: string;
+                    /** @example 31235800000 */
+                    amount?: string;
+                }[];
+                /**
+                 * @description If not null, the proposed new parameter set
+                 * @example {
+                 *       "key_deposit": 1000000
+                 *     }
+                 */
+                param_proposal?: Record<string, unknown> | null;
+            }[] | null;
         }[];
         /** @description Raw Transaction(s) in CBOR format */
-        tx_cbor: unknown;
+        tx_cbor: {
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            absolute_slot?: number;
+            /**
+             * @description UNIX timestamp of the transaction
+             * @example 1506635091
+             */
+            tx_timestamp?: number;
+            /** @description CBOR encoded raw transaction. */
+            cbor?: string;
+        }[];
         /** @description Array of inputs and outputs for given transaction(s) */
         tx_utxos: {
-            tx_hash?: components["schemas"]["tx_info"][number]["tx_hash"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
             /** @description An array of UTxO inputs used by the transaction */
             inputs?: {
                 payment_addr?: {
@@ -3673,9 +6029,17 @@ export type components = {
                      */
                     cred?: string;
                 };
-                stake_addr?: components["schemas"]["address_info"][number]["stake_address"];
-                tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-                tx_index?: components["schemas"]["utxo_infos"][number]["tx_index"];
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
                 /**
                  * @description Total sum of ADA on the UTxO
                  * @example 157832856
@@ -3683,13 +6047,66 @@ export type components = {
                 value?: string;
             }[];
             /** @description An array of UTxO outputs created by the transaction */
-            outputs?: components["schemas"]["tx_utxos"][number]["inputs"];
+            outputs?: {
+                payment_addr?: {
+                    /**
+                     * @description A Cardano payment/base address (bech32 encoded) where funds were sent or change to be returned
+                     * @example addr1q80rc8zj06yzdwwdyqc03rm4l3zv6n89rxuaak0t099n09yssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqad9mkw
+                     */
+                    bech32?: string;
+                    /**
+                     * @description Payment credential
+                     * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
+                     */
+                    cred?: string;
+                };
+                stake_addr?: string | null;
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
+                /**
+                 * @description Total sum of ADA on the UTxO
+                 * @example 157832856
+                 */
+                value?: string;
+            }[];
         }[];
         /** @description Array of metadata information present in each of the transactions queried */
-        tx_metadata: unknown[] | null;
+        tx_metadata: {
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description A JSON array containing details about metadata within transaction
+             * @example {
+             *       "721": {
+             *         "version": 1,
+             *         "copyright": "...",
+             *         "publisher": [
+             *           "p...o"
+             *         ],
+             *         "4bf184e01e0f163296ab253edd60774e2d34367d0e7b6cbc689b567d": {}
+             *       }
+             *     }
+             */
+            metadata?: Record<string, unknown> | null;
+        }[] | null;
         /** @description Array of transaction confirmation counts */
         tx_status: {
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
             /**
              * @description Number of block confirmations
              * @example 17
@@ -3706,12 +6123,36 @@ export type components = {
         }[];
         /** @description Array of transactions containing the queried metadata label */
         tx_by_metalabel: {
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            absolute_slot?: components["schemas"]["blocks"][number]["abs_slot"];
-            tx_timestamp?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Absolute slot number of the block
+             * @example 49073930
+             */
+            absolute_slot?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            tx_timestamp?: number;
         }[];
         /** @description Array of complete UTxO information */
         utxo_infos: {
@@ -3730,21 +6171,105 @@ export type components = {
              * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
              */
             address?: string;
-            value?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["value"];
-            stake_address?: components["schemas"]["address_info"][number]["stake_address"];
+            /**
+             * @description Total sum of ADA on the UTxO
+             * @example 157832856
+             */
+            value?: string;
+            stake_address?: string | null;
             /**
              * @description Payment credential
              * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
              */
             payment_cred?: string | null;
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            datum_hash?: NonNullable<components["schemas"]["script_redeemers"][number]["redeemers"]>[number]["datum_hash"];
-            inline_datum?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["inline_datum"];
-            reference_script?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["reference_script"];
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description The Hash of the Plutus Data
+             * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+             */
+            datum_hash?: string | null;
+            /** @description Allows datums to be attached to UTxO (CIP-32) */
+            inline_datum?: {
+                /**
+                 * @description Datum bytes (hex)
+                 * @example 19029a
+                 */
+                bytes?: string;
+                /**
+                 * @description Value (json)
+                 * @example {
+                 *       "int": 666
+                 *     }
+                 */
+                value?: Record<string, unknown>;
+            } | null;
+            /** @description Allow reference scripts to be used to satisfy script requirements during validation, rather than requiring the spending transaction to do so. (CIP-33) */
+            reference_script?: {
+                /**
+                 * @description Hash of referenced script
+                 * @example 67f33146617a5e61936081db3b2117cbf59bd2123748f58ac9678656
+                 */
+                hash?: string;
+                /**
+                 * @description Size in bytes
+                 * @example 14
+                 */
+                size?: number;
+                /**
+                 * @description Type of script
+                 * @example plutusV1
+                 */
+                type?: string;
+                /**
+                 * @description Script bytes (hex)
+                 * @example 4e4d01000033222220051200120011
+                 */
+                bytes?: string;
+                /**
+                 * @description Value (json)
+                 * @example null
+                 */
+                value?: Record<string, unknown> | null;
+            } | null;
             /** @description An array of assets on the UTxO */
-            asset_list?: unknown[] | null;
+            asset_list?: {
+                /**
+                 * @description Asset Policy ID (hex)
+                 * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+                 */
+                policy_id?: string;
+                /**
+                 * @description Asset Name (hex)
+                 * @example 444f4e545350414d
+                 */
+                asset_name?: string | null;
+                /**
+                 * @description The CIP14 fingerprint of the asset
+                 * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+                 */
+                fingerprint?: string;
+                /** @example 0 */
+                decimals?: number;
+                /**
+                 * @description Quantity of assets on the UTxO
+                 * @example 1
+                 */
+                quantity?: string;
+            }[] | null;
             /**
              * @description True if the UTxO has been spent
              * @example true
@@ -3768,17 +6293,37 @@ export type components = {
              * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
              */
             address?: string;
-            stake_address?: components["schemas"]["address_info"][number]["stake_address"];
+            stake_address?: string | null;
             /**
              * @description Payment credential
              * @example de3c1c527e8826b9cd2030f88f75fc44cd4ce519b9ded9eb794b3794
              */
             payment_cred?: string | null;
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            value?: NonNullable<components["schemas"]["tx_info"][number]["outputs"]>[number]["value"];
-            datum_hash?: NonNullable<components["schemas"]["script_redeemers"][number]["redeemers"]>[number]["datum_hash"];
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Total sum of ADA on the UTxO
+             * @example 157832856
+             */
+            value?: string;
+            /**
+             * @description The Hash of the Plutus Data
+             * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+             */
+            datum_hash?: string | null;
             /**
              * @description True if the UTxO has been spent
              * @example true
@@ -3787,36 +6332,104 @@ export type components = {
         }[];
         /** @description List of treasury donation transactions for requested epoch (current if NULL) */
         tx_treasury_donations_epoch: {
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            block_hash?: components["schemas"]["blocks"][number]["hash"];
-            tx_block_index?: components["schemas"]["tx_info"][number]["tx_block_index"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            treasury_donation?: components["schemas"]["tx_info"][number]["treasury_donation"];
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Hash of the block
+             * @example 2fa5178c5be950c7f40d6c74efe9b3dd12c4836dc3f3dd052cd1c2a12edd477f
+             */
+            block_hash?: string;
+            /**
+             * @description Index of transaction within block
+             * @example 6
+             */
+            tx_block_index?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Total Donation to on-chain treasury (in numbers)
+             * @example 0
+             */
+            treasury_donation?: string;
         }[];
         /** @description Array of policy IDs and asset names */
         asset_list: {
-            policy_id?: components["schemas"]["asset_info"][number]["policy_id"];
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            asset_name_ascii?: components["schemas"]["asset_info"][number]["asset_name_ascii"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
+            /**
+             * @description Asset Policy ID (hex)
+             * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+             */
+            policy_id?: string;
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description Asset Name (ASCII)
+             * @example DONTSPAM
+             */
+            asset_name_ascii?: string;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
         }[];
         /** @description An array of token registry information (registered via github) for each asset */
         asset_token_registry: {
-            policy_id?: components["schemas"]["asset_info"][number]["policy_id"];
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            asset_name_ascii?: components["schemas"]["asset_info"][number]["asset_name_ascii"];
-            ticker?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["ticker"];
-            description?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["description"];
-            url?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["url"];
-            decimals?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["decimals"];
-            logo?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["logo"];
+            /**
+             * @description Asset Policy ID (hex)
+             * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+             */
+            policy_id?: string;
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description Asset Name (ASCII)
+             * @example DONTSPAM
+             */
+            asset_name_ascii?: string;
+            /** @example MOB */
+            ticker?: string | null;
+            /** @example Metaverse Blockchain Cryptocurrency. */
+            description?: string | null;
+            /** @example https://www.rackmob.com/ */
+            url?: string | null;
+            /** @example 0 */
+            decimals?: number;
+            /**
+             * @description A PNG image file as a byte string
+             * @example iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6CAYAAACI7Fo9AAAACXBIWXMAAA7EAAAOxAGVKw4bAAADnmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc
+             */
+            logo?: string | null;
         }[];
         /** @description An array of payment addresses holding the given token (including balances) */
         asset_addresses: {
-            payment_address?: components["schemas"]["utxo_infos"][number]["address"];
-            stake_address?: components["schemas"]["address_info"][number]["stake_address"];
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            payment_address?: string;
+            stake_address?: string | null;
             /**
              * @description Asset balance on the payment address
              * @example 23
@@ -3825,14 +6438,30 @@ export type components = {
         }[];
         /** @description An array of payment addresses holding the given token */
         asset_nft_address: {
-            payment_address?: components["schemas"]["utxo_infos"][number]["address"];
-            stake_address?: components["schemas"]["address_info"][number]["stake_address"];
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            payment_address?: string;
+            stake_address?: string | null;
         }[];
         /** @description Array of asset summary information */
         asset_summary: {
-            policy_id?: components["schemas"]["asset_info"][number]["policy_id"];
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
+            /**
+             * @description Asset Policy ID (hex)
+             * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+             */
+            policy_id?: string;
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
             /**
              * @description Total number of transactions including the given asset
              * @example 89416
@@ -3902,7 +6531,7 @@ export type components = {
              */
             creation_time?: number;
             /** @description Latest minting transaction metadata (aligns with CIP-25) */
-            minting_tx_metadata?: NonNullable<components["schemas"]["tx_metadata"]>[number];
+            minting_tx_metadata?: Record<string, unknown> | null;
             /** @description Asset metadata registered on the Cardano Token Registry */
             token_registry_metadata?: {
                 /** @example Rackmob */
@@ -3920,7 +6549,7 @@ export type components = {
                 logo?: string | null;
                 /** @example 0 */
                 decimals?: number;
-            } | Record<string, never> | null;
+            } | null;
             /**
              * @description CIP 68 metadata if present for asset
              * @example {
@@ -3943,55 +6572,194 @@ export type components = {
              *       }
              *     }
              */
-            cip68_metadata?: Record<string, never> | null;
+            cip68_metadata?: Record<string, unknown> | null;
         }[];
         /** @description Array of asset mint/burn history */
         asset_history: {
-            policy_id?: components["schemas"]["asset_info"][number]["policy_id"];
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
+            /**
+             * @description Asset Policy ID (hex)
+             * @example d3501d9531fcc25e3ca4b6429318c2cc374dbdbcf5e99c1c1e5da1ff
+             */
+            policy_id?: string;
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
             /** @description Array of all mint/burn transactions for an asset */
-            minting_txs?: unknown[] | null;
+            minting_txs?: {
+                /**
+                 * @description Hash of minting/burning transaction
+                 * @example e1ecc517f95715bb87681cfde2c594dbc971739f84f8bfda16170b35d63d0ddf
+                 */
+                tx_hash?: string;
+                /**
+                 * @description UNIX timestamp of the block
+                 * @example 1704757130
+                 */
+                block_time?: number;
+                /**
+                 * @description Quantity minted/burned (negative numbers indicate burn transactions)
+                 * @example -10
+                 */
+                quantity?: string;
+                /** @description Array of Transaction Metadata for given transaction */
+                metadata?: (Record<string, unknown> | null)[];
+            }[] | null;
         }[];
         /** @description Array of asset names and payment addresses for the given policy (including balances) */
         policy_asset_addresses: {
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            payment_address?: components["schemas"]["utxo_infos"][number]["address"];
-            stake_address?: components["schemas"]["address_info"][number]["stake_address"];
-            quantity?: components["schemas"]["asset_addresses"][number]["quantity"];
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description A Cardano payment/base address (bech32 encoded)
+             * @example addr1qxkfe8s6m8qt5436lec3f0320hrmpppwqgs2gah4360krvyssntpwjcz303mx3h4avg7p29l3zd8u3jyglmewds9ezrqdc3cxp
+             */
+            payment_address?: string;
+            stake_address?: string | null;
+            /**
+             * @description Asset balance on the payment address
+             * @example 23
+             */
+            quantity?: string;
         }[];
         /** @description Array of detailed information of assets under requested policies */
         policy_asset_info: {
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            asset_name_ascii?: components["schemas"]["asset_info"][number]["asset_name_ascii"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
-            minting_tx_hash?: components["schemas"]["asset_info"][number]["minting_tx_hash"];
-            total_supply?: components["schemas"]["asset_info"][number]["total_supply"];
-            mint_cnt?: components["schemas"]["asset_info"][number]["mint_cnt"];
-            burn_cnt?: components["schemas"]["asset_info"][number]["burn_cnt"];
-            creation_time?: components["schemas"]["asset_info"][number]["creation_time"];
-            minting_tx_metadata?: components["schemas"]["asset_info"][number]["minting_tx_metadata"];
-            token_registry_metadata?: components["schemas"]["asset_info"][number]["token_registry_metadata"];
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description Asset Name (ASCII)
+             * @example DONTSPAM
+             */
+            asset_name_ascii?: string;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
+            /**
+             * @description Hash of the latest mint transaction (with metadata if found for asset)
+             * @example cb07b7e51b77079776c4a78f2daf8f14f9945d2b047da7bfcb71d7fbb9f86712
+             */
+            minting_tx_hash?: string;
+            /**
+             * @description Total supply for the asset
+             * @example 35000
+             */
+            total_supply?: string;
+            /**
+             * @description Count of total mint transactions
+             * @example 1
+             */
+            mint_cnt?: number;
+            /**
+             * @description Count of total burn transactions
+             * @example 5
+             */
+            burn_cnt?: number;
+            /**
+             * @description UNIX timestamp of the first asset mint
+             * @example 1506635091
+             */
+            creation_time?: number;
+            /** @description Latest minting transaction metadata (aligns with CIP-25) */
+            minting_tx_metadata?: Record<string, unknown> | null;
+            /** @description Asset metadata registered on the Cardano Token Registry */
+            token_registry_metadata?: {
+                /** @example Rackmob */
+                name?: string | null;
+                /** @example Metaverse Blockchain Cryptocurrency. */
+                description?: string | null;
+                /** @example MOB */
+                ticker?: string | null;
+                /** @example https://www.rackmob.com/ */
+                url?: string | null;
+                /**
+                 * @description A PNG image file as a byte string
+                 * @example iVBORw0KGgoAAAANSUhEUgAAAPoAAAD6CAYAAACI7Fo9AAAACXBIWXMAAA7EAAAOxAGVKw4bAAADnmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc
+                 */
+                logo?: string | null;
+                /** @example 0 */
+                decimals?: number;
+            } | null;
         }[];
         /** @description Array of mint information for assets under requested policies */
         policy_asset_mints: {
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            asset_name_ascii?: components["schemas"]["asset_info"][number]["asset_name_ascii"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
-            minting_tx_hash?: components["schemas"]["asset_info"][number]["minting_tx_hash"];
-            total_supply?: components["schemas"]["asset_info"][number]["total_supply"];
-            mint_cnt?: components["schemas"]["asset_info"][number]["mint_cnt"];
-            burn_cnt?: components["schemas"]["asset_info"][number]["burn_cnt"];
-            creation_time?: components["schemas"]["asset_info"][number]["creation_time"];
-            minting_tx_metadata?: components["schemas"]["asset_info"][number]["minting_tx_metadata"];
-            decimals?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["decimals"];
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description Asset Name (ASCII)
+             * @example DONTSPAM
+             */
+            asset_name_ascii?: string;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
+            /**
+             * @description Hash of the latest mint transaction (with metadata if found for asset)
+             * @example cb07b7e51b77079776c4a78f2daf8f14f9945d2b047da7bfcb71d7fbb9f86712
+             */
+            minting_tx_hash?: string;
+            /**
+             * @description Total supply for the asset
+             * @example 35000
+             */
+            total_supply?: string;
+            /**
+             * @description Count of total mint transactions
+             * @example 1
+             */
+            mint_cnt?: number;
+            /**
+             * @description Count of total burn transactions
+             * @example 5
+             */
+            burn_cnt?: number;
+            /**
+             * @description UNIX timestamp of the first asset mint
+             * @example 1506635091
+             */
+            creation_time?: number;
+            /** @description Latest minting transaction metadata (aligns with CIP-25) */
+            minting_tx_metadata?: Record<string, unknown> | null;
+            /** @example 0 */
+            decimals?: number;
         }[];
         /** @description Array of brief information of assets under the same policy */
         policy_asset_list: {
-            asset_name?: components["schemas"]["asset_info"][number]["asset_name"];
-            fingerprint?: components["schemas"]["asset_info"][number]["fingerprint"];
-            total_supply?: components["schemas"]["asset_info"][number]["total_supply"];
-            decimals?: NonNullable<components["schemas"]["asset_info"][number]["token_registry_metadata"]>["decimals"];
+            /**
+             * @description Asset Name (hex)
+             * @example 444f4e545350414d
+             */
+            asset_name?: string | null;
+            /**
+             * @description The CIP14 fingerprint of the asset
+             * @example asset1ua6pz3yd5mdka946z8jw2fld3f8d0mmxt75gv9
+             */
+            fingerprint?: string;
+            /**
+             * @description Total supply for the asset
+             * @example 35000
+             */
+            total_supply?: string;
+            /** @example 0 */
+            decimals?: number;
         }[];
         /** @description Get detailed information about requested delegated representatives (DReps) */
         drep_info: {
@@ -4049,7 +6817,11 @@ export type components = {
         }[];
         /** @description Summary of voting power and DRep count for each epoch */
         drep_epoch_summary: {
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
             /**
              * @description The total amount of voting power between all DReps including pre-defined roles for the epoch.
              * @example 599496769641
@@ -4063,27 +6835,80 @@ export type components = {
         }[];
         /** @description List of all active delegated representatives (DReps) */
         drep_list: {
-            drep_id?: components["schemas"]["drep_info"][number]["drep_id"];
-            hex?: components["schemas"]["drep_info"][number]["hex"];
-            has_script?: components["schemas"]["drep_info"][number]["has_script"];
-            drep_status?: components["schemas"]["drep_info"][number]["drep_status"];
+            /**
+             * @description DRep ID in CIP-129 bech32 format
+             * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
+             */
+            drep_id?: string;
+            /**
+             * @description DRep ID in hex format
+             * @example 6e4069625cad00002da7d1fc444352e67613e895ca610bd3506bfafd
+             */
+            hex?: string;
+            /**
+             * @description Flag which shows if this credential is a script hash
+             * @example false
+             */
+            has_script?: boolean;
+            /**
+             * @description DRep's current registration status
+             * @example registered
+             * @enum {string}
+             */
+            drep_status?: "registered" | "deregistered" | "not_registered";
         }[];
         /** @description List of all delegators by requested delegated representative (DRep) */
         drep_delegators: {
-            stake_address?: components["schemas"]["account_list"][number]["stake_address"];
-            stake_address_hex?: components["schemas"]["account_list"][number]["stake_address_hex"];
-            script_hash?: components["schemas"]["account_list"][number]["script_hash"];
+            /**
+             * @description Cardano staking address (reward account) in bech32 format
+             * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+             */
+            stake_address?: string;
+            /**
+             * @description Cardano staking address (reward account) in hex format
+             * @example e1c865f10d66a2e375242b5ef9f05abc8840d413421982f62c35ce4fbf
+             */
+            stake_address_hex?: string;
+            /**
+             * @description Script hash in case the stake address is locked by a script
+             * @example bf357f5de69e4aad71954bebd64357a4813ea5233df12fce4a9de582
+             */
+            script_hash?: string | null;
             /** @description Epoch when vote delegation was made */
-            epoch_no?: components["schemas"]["epoch_info"][number]["epoch_no"];
-            amount?: components["schemas"]["account_info"][number]["total_balance"];
+            epoch_no?: number;
+            /**
+             * @description Total balance of the account including UTxO, rewards and MIRs (in number)
+             * @example 207116800428
+             */
+            amount?: string;
         }[];
         /** @description List metadata for requested delegated representatives (DReps) */
         drep_metadata: {
-            drep_id?: components["schemas"]["drep_info"][number]["drep_id"];
-            hex?: components["schemas"]["drep_info"][number]["hex"];
-            has_script?: components["schemas"]["drep_info"][number]["has_script"];
-            meta_url?: components["schemas"]["drep_info"][number]["meta_url"];
-            meta_hash?: components["schemas"]["drep_info"][number]["meta_hash"];
+            /**
+             * @description DRep ID in CIP-129 bech32 format
+             * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
+             */
+            drep_id?: string;
+            /**
+             * @description DRep ID in hex format
+             * @example 6e4069625cad00002da7d1fc444352e67613e895ca610bd3506bfafd
+             */
+            hex?: string;
+            /**
+             * @description Flag which shows if this credential is a script hash
+             * @example false
+             */
+            has_script?: boolean;
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
             /**
              * @description The payload as JSON
              * @example {
@@ -4158,7 +6983,7 @@ export type components = {
              *       "hashAlgorithm": "blake2b-256"
              *     }
              */
-            meta_json?: Record<string, never> | null;
+            meta_json?: Record<string, unknown> | null;
             /**
              * @description The raw bytes of the payload
              * @example 7b0a20202240636f6e74657874223a207b0a2020202022406c616e6775616765223a2022656e2d7573222c0a2020202022434950313030223a202268747470733a2f2f6769746875622e636f6d2f63617264616e6f2d666f756e646174696f6e2f434950732f626c6f622f6d61737465722f4349502d303130302f524541444d452e6d6423222c0a2020202022434950313038223a202268747470733a2f2f6769746875622e636f6d2f63617264616e6f2d666f756e646174696f6e2f434950732f626c6f622f6d61737465722f4349502d303130382f524541444d452e6d6423222c0a202020202268617368416c676f726974686d223a20224349503130303a68617368416c676f726974686d222c0a2020202022626f6479223a207b0a20202020202022406964223a20224349503130383a626f6479222c0a2020202020202240636f6e74657874223a207b0a2020202020202020227265666572656e636573223a207b0a2020202020202020202022406964223a20224349503130383a7265666572656e636573222c0a202020202020202020202240636f6e7461696e6572223a202240736574222c0a202020202020202020202240636f6e74657874223a207b0a20202020202020202020202022476f7665726e616e63654d65746164617461223a20224349503130303a476f7665726e616e63654d657461646174615265666572656e6365222c0a202020202020202020202020224f74686572223a20224349503130303a4f746865725265666572656e6365222c0a202020202020202020202020226c6162656c223a20224349503130303a7265666572656e63652d6c6162656c222c0a20202020202020202020202022757269223a20224349503130303a7265666572656e63652d757269222c0a202020202020202020202020227265666572656e636548617368223a207b0a202020202020202020202020202022406964223a20224349503130383a7265666572656e636548617368222c0a20202020202020202020202020202240636f6e74657874223a207b0a202020202020202020202020202020202268617368446967657374223a20224349503130383a68617368446967657374222c0a202020202020202020202020202020202268617368416c676f726974686d223a20224349503130303a68617368416c676f726974686d220a20202020202020202020202020207d0a2020202020202020202020207d0a202020202020202020207d0a20202020202020207d2c0a2020202020202020227469746c65223a20224349503130383a7469746c65222c0a2020202020202020226162737472616374223a20224349503130383a6162737472616374222c0a2020202020202020226d6f7469766174696f6e223a20224349503130383a6d6f7469766174696f6e222c0a202020202020202022726174696f6e616c65223a20224349503130383a726174696f6e616c65220a2020202020207d0a202020207d2c0a2020202022617574686f7273223a207b0a20202020202022406964223a20224349503130303a617574686f7273222c0a2020202020202240636f6e7461696e6572223a202240736574222c0a2020202020202240636f6e74657874223a207b0a2020202020202020226e616d65223a2022687474703a2f2f786d6c6e732e636f6d2f666f61662f302e312f6e616d65222c0a2020202020202020227769746e657373223a207b0a2020202020202020202022406964223a20224349503130303a7769746e657373222c0a202020202020202020202240636f6e74657874223a207b0a202020202020202020202020227769746e657373416c676f726974686d223a20224349503130303a7769746e657373416c676f726974686d222c0a202020202020202020202020227075626c69634b6579223a20224349503130303a7075626c69634b6579222c0a202020202020202020202020227369676e6174757265223a20224349503130303a7369676e6174757265220a202020202020202020207d0a20202020202020207d0a2020202020207d0a202020207d0a20207d2c0a20202268617368416c676f726974686d223a2022626c616b6532622d323536222c0a202022626f6479223a207b0a20202020227469746c65223a202248617264666f726b20746f2050726f746f636f6c2076657273696f6e203130222c0a20202020226162737472616374223a20224c6574277320686176652073616e63686f4e657420696e2066756c6c20676f7665726e616e636520617320736f6f6e20617320706f737369626c65222c0a20202020226d6f7469766174696f6e223a2022505639206973206e6f742061732066756e2061732050563130222c0a2020202022726174696f6e616c65223a20224c65742773206b6565702074657374696e67207374756666222c0a20202020227265666572656e636573223a205b0a2020202020207b0a2020202020202020224074797065223a20224f74686572222c0a2020202020202020226c6162656c223a202248617264666f726b20746f2050563130222c0a202020202020202022757269223a2022220a2020202020207d0a202020205d0a20207d2c0a202022617574686f7273223a205b0a202020207b0a202020202020226e616d65223a20224361726c6f73222c0a202020202020227769746e657373223a207b0a2020202020202020227769746e657373416c676f726974686d223a202265643235353139222c0a2020202020202020227075626c69634b6579223a202237656130396133346165626231336339383431633731333937623163616266656335646466393530343035323933646565343936636163326634333734383061222c0a2020202020202020227369676e6174757265223a20226134373639383562346363306434353766323437373937363131373939613666366138306663386362376563396463623561383232333838386430363138653330646531363566336438363963346130643931303764386135623631326164376335653432343431393037663562393137393666306437313837643634613031220a2020202020207d0a202020207d0a20205d0a7d
@@ -4181,31 +7006,145 @@ export type components = {
         }[];
         /** @description List of updates for requested (or all) delegated representatives (DReps) */
         drep_updates: {
-            drep_id?: components["schemas"]["drep_info"][number]["drep_id"];
-            hex?: components["schemas"]["drep_info"][number]["hex"];
-            has_script?: components["schemas"]["drep_info"][number]["has_script"];
-            update_tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
+            /**
+             * @description DRep ID in CIP-129 bech32 format
+             * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
+             */
+            drep_id?: string;
+            /**
+             * @description DRep ID in hex format
+             * @example 6e4069625cad00002da7d1fc444352e67613e895ca610bd3506bfafd
+             */
+            hex?: string;
+            /**
+             * @description Flag which shows if this credential is a script hash
+             * @example false
+             */
+            has_script?: boolean;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            update_tx_hash?: string;
             /**
              * @description The index of this certificate within the the transaction.
              * @example 1
              */
             cert_index?: number;
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
             /**
              * @description Effective action for this DRep Update certificate
              * @example registered
              * @enum {string}
              */
             action?: "updated" | "registered" | "deregistered";
-            deposit?: components["schemas"]["drep_info"][number]["deposit"];
-            meta_url?: components["schemas"]["drep_metadata"][number]["meta_url"];
-            meta_hash?: components["schemas"]["drep_metadata"][number]["meta_hash"];
-            meta_json?: components["schemas"]["drep_metadata"][number]["meta_json"];
+            /**
+             * @description DRep's registration deposit  in number
+             * @example 500000000
+             */
+            deposit?: string | null;
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
+            /**
+             * @description The payload as JSON
+             * @example {
+             *       "body": {
+             *         "title": "...",
+             *         "...": "...",
+             *         "references": [
+             *           {
+             *             "uri": "...",
+             *             "@type": "Other",
+             *             "label": "Hardfork to PV10"
+             *           }
+             *         ]
+             *       },
+             *       "authors": [
+             *         {
+             *           "name": "...",
+             *           "witness": {
+             *             "publicKey": "...",
+             *             "signature": "...",
+             *             "witnessAlgorithm": "ed25519"
+             *           }
+             *         }
+             *       ],
+             *       "@context": {
+             *         "body": {
+             *           "@id": "CIP108:body",
+             *           "@context": {
+             *             "title": "CIP108:title",
+             *             "abstract": "CIP108:abstract",
+             *             "rationale": "CIP108:rationale",
+             *             "motivation": "CIP108:motivation",
+             *             "references": {
+             *               "@id": "CIP108:references",
+             *               "@context": {
+             *                 "uri": "CIP100:reference-uri",
+             *                 "Other": "CIP100:OtherReference",
+             *                 "label": "CIP100:reference-label",
+             *                 "referenceHash": {
+             *                   "@id": "CIP108:referenceHash",
+             *                   "@context": {
+             *                     "hashDigest": "CIP108:hashDigest",
+             *                     "hashAlgorithm": "CIP100:hashAlgorithm"
+             *                   }
+             *                 },
+             *                 "GovernanceMetadata": "CIP100:GovernanceMetadataReference"
+             *               },
+             *               "@container": "@set"
+             *             }
+             *           }
+             *         },
+             *         "CIP100": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#",
+             *         "CIP108": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0108/README.md#",
+             *         "authors": {
+             *           "@id": "CIP100:authors",
+             *           "@context": {
+             *             "name": "http://xmlns.com/foaf/0.1/name",
+             *             "witness": {
+             *               "@id": "CIP100:witness",
+             *               "@context": {
+             *                 "publicKey": "CIP100:publicKey",
+             *                 "signature": "CIP100:signature",
+             *                 "witnessAlgorithm": "CIP100:witnessAlgorithm"
+             *               }
+             *             }
+             *           },
+             *           "@container": "@set"
+             *         },
+             *         "@language": "en-us",
+             *         "hashAlgorithm": "CIP100:hashAlgorithm"
+             *       },
+             *       "hashAlgorithm": "blake2b-256"
+             *     }
+             */
+            meta_json?: Record<string, unknown> | null;
         }[];
         /** @description History of DReps voting power against each (or requested) epoch */
         drep_voting_power_history: {
-            drep_id?: components["schemas"]["drep_info"][number]["drep_id"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
+            /**
+             * @description DRep ID in CIP-129 bech32 format
+             * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
+             */
+            drep_id?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
             /**
              * @description The voting power for the DRep
              * @example 14231445553
@@ -4214,24 +7153,60 @@ export type components = {
         }[];
         /** @description List of all votes casted by requested delegated representative (DRep) */
         drep_votes: {
-            proposal_id?: components["schemas"]["proposal_list"][number]["proposal_id"];
-            proposal_tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            proposal_index?: components["schemas"]["proposal_list"][number]["proposal_index"];
-            vote_tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description Proposal Action ID in accordance with CIP-129 format
+             * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
+             */
+            proposal_id?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
+            /**
+             * @description Index of governance proposal in transaction
+             * @example 0
+             */
+            proposal_index?: number;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            vote_tx_hash?: string;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
             /**
              * @description Actual Vote casted
              * @example Yes
              * @enum {string}
              */
             vote?: "Yes" | "No" | "Abstain";
-            meta_url?: components["schemas"]["drep_metadata"][number]["meta_url"];
-            meta_hash?: components["schemas"]["drep_metadata"][number]["meta_hash"];
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
         }[];
         /** @description History of Pool's voting power against each (or requested) epoch */
         pool_voting_power_history: {
-            pool_id_bech32?: components["schemas"]["pool_info"][number]["pool_id_bech32"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
+            /**
+             * @description Pool ID (bech32 format)
+             * @example pool155efqn9xpcf73pphkk88cmlkdwx4ulkg606tne970qswczg3asc
+             */
+            pool_id_bech32?: string;
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
             /**
              * @description The voting power for the pool for the epoch
              * @example 11231445553
@@ -4239,18 +7214,110 @@ export type components = {
             amount?: string | null;
         }[];
         /** @description List of all votes casted by requested pool */
-        pool_votes: components["schemas"]["drep_votes"][number][];
-        /** @description List of all votes casted by requested delegated representative (DRep) */
-        committee_votes: components["schemas"]["drep_votes"][number][];
-        /** @description List of all governance action proposals */
-        proposal_list: {
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+        pool_votes: {
             /**
              * @description Proposal Action ID in accordance with CIP-129 format
              * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
              */
             proposal_id?: string;
-            proposal_tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
+            /**
+             * @description Index of governance proposal in transaction
+             * @example 0
+             */
+            proposal_index?: number;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            vote_tx_hash?: string;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Actual Vote casted
+             * @example Yes
+             * @enum {string}
+             */
+            vote?: "Yes" | "No" | "Abstain";
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
+        }[];
+        /** @description List of all votes casted by requested delegated representative (DRep) */
+        committee_votes: {
+            /**
+             * @description Proposal Action ID in accordance with CIP-129 format
+             * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
+             */
+            proposal_id?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
+            /**
+             * @description Index of governance proposal in transaction
+             * @example 0
+             */
+            proposal_index?: number;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            vote_tx_hash?: string;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Actual Vote casted
+             * @example Yes
+             * @enum {string}
+             */
+            vote?: "Yes" | "No" | "Abstain";
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
+        }[];
+        /** @description List of all governance action proposals */
+        proposal_list: {
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Proposal Action ID in accordance with CIP-129 format
+             * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
+             */
+            proposal_id?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
             /**
              * @description Index of governance proposal in transaction
              * @example 0
@@ -4266,8 +7333,12 @@ export type components = {
              * @description Description for Proposal Action
              * @example {"tag": "InfoAction"}
              */
-            proposal_description?: Record<string, never>;
-            deposit?: components["schemas"]["drep_info"][number]["deposit"];
+            proposal_description?: Record<string, unknown>;
+            /**
+             * @description DRep's registration deposit  in number
+             * @example 500000000
+             */
+            deposit?: string | null;
             /**
              * @description The StakeAddress index of the reward address to receive the deposit when it is repaid.
              * @example stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
@@ -4300,15 +7371,110 @@ export type components = {
             expired_epoch?: number | null;
             /** @description Shows the epoch at which this governance action is expected to expire. */
             expiration?: number | null;
-            meta_url?: components["schemas"]["drep_metadata"][number]["meta_url"];
-            meta_hash?: components["schemas"]["drep_metadata"][number]["meta_hash"];
-            meta_json?: components["schemas"]["drep_metadata"][number]["meta_json"];
-            meta_comment?: components["schemas"]["drep_metadata"][number]["comment"];
-            meta_language?: components["schemas"]["drep_metadata"][number]["language"];
-            meta_is_valid?: components["schemas"]["drep_metadata"][number]["is_valid"];
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
+            /**
+             * @description The payload as JSON
+             * @example {
+             *       "body": {
+             *         "title": "...",
+             *         "...": "...",
+             *         "references": [
+             *           {
+             *             "uri": "...",
+             *             "@type": "Other",
+             *             "label": "Hardfork to PV10"
+             *           }
+             *         ]
+             *       },
+             *       "authors": [
+             *         {
+             *           "name": "...",
+             *           "witness": {
+             *             "publicKey": "...",
+             *             "signature": "...",
+             *             "witnessAlgorithm": "ed25519"
+             *           }
+             *         }
+             *       ],
+             *       "@context": {
+             *         "body": {
+             *           "@id": "CIP108:body",
+             *           "@context": {
+             *             "title": "CIP108:title",
+             *             "abstract": "CIP108:abstract",
+             *             "rationale": "CIP108:rationale",
+             *             "motivation": "CIP108:motivation",
+             *             "references": {
+             *               "@id": "CIP108:references",
+             *               "@context": {
+             *                 "uri": "CIP100:reference-uri",
+             *                 "Other": "CIP100:OtherReference",
+             *                 "label": "CIP100:reference-label",
+             *                 "referenceHash": {
+             *                   "@id": "CIP108:referenceHash",
+             *                   "@context": {
+             *                     "hashDigest": "CIP108:hashDigest",
+             *                     "hashAlgorithm": "CIP100:hashAlgorithm"
+             *                   }
+             *                 },
+             *                 "GovernanceMetadata": "CIP100:GovernanceMetadataReference"
+             *               },
+             *               "@container": "@set"
+             *             }
+             *           }
+             *         },
+             *         "CIP100": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#",
+             *         "CIP108": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0108/README.md#",
+             *         "authors": {
+             *           "@id": "CIP100:authors",
+             *           "@context": {
+             *             "name": "http://xmlns.com/foaf/0.1/name",
+             *             "witness": {
+             *               "@id": "CIP100:witness",
+             *               "@context": {
+             *                 "publicKey": "CIP100:publicKey",
+             *                 "signature": "CIP100:signature",
+             *                 "witnessAlgorithm": "CIP100:witnessAlgorithm"
+             *               }
+             *             }
+             *           },
+             *           "@container": "@set"
+             *         },
+             *         "@language": "en-us",
+             *         "hashAlgorithm": "CIP100:hashAlgorithm"
+             *       },
+             *       "hashAlgorithm": "blake2b-256"
+             *     }
+             */
+            meta_json?: Record<string, unknown> | null;
+            /** @description Comment attached to the metadata */
+            meta_comment?: string | null;
+            /**
+             * @description The language described in the context of the metadata as per CIP-100
+             * @example en-us
+             */
+            meta_language?: string | null;
+            /**
+             * @description Indicate whether data is invalid
+             * @example null
+             */
+            meta_is_valid?: boolean | null;
             /** @description The array of amounts withdrawn from treasury into specified stake addresses by this proposal */
             withdrawal?: {
-                stake_address?: components["schemas"]["account_history"][number]["stake_address"];
+                /**
+                 * @description Cardano staking address (reward account) in bech32 format
+                 * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+                 */
+                stake_address?: string;
                 /** @example 31235800000 */
                 amount?: string;
             }[];
@@ -4318,13 +7484,201 @@ export type components = {
              *       "key_deposit": 1000000
              *     }
              */
-            param_proposal?: Record<string, never> | null;
+            param_proposal?: Record<string, unknown> | null;
         }[];
         /** @description List of all governance action proposals where specified credential(DRep, SPO or Committee member) has cast a vote */
-        voter_proposal_list: components["schemas"]["proposal_list"][number][];
+        voter_proposal_list: {
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Proposal Action ID in accordance with CIP-129 format
+             * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
+             */
+            proposal_id?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
+            /**
+             * @description Index of governance proposal in transaction
+             * @example 0
+             */
+            proposal_index?: number;
+            /**
+             * @description Proposal Action Type
+             * @example ParameterChange
+             * @enum {string}
+             */
+            proposal_type?: "ParameterChange" | "HardForkInitiation" | "TreasuryWithdrawals" | "NoConfidence" | "NewCommittee" | "NewConstitution" | "InfoAction";
+            /**
+             * @description Description for Proposal Action
+             * @example {"tag": "InfoAction"}
+             */
+            proposal_description?: Record<string, unknown>;
+            /**
+             * @description DRep's registration deposit  in number
+             * @example 500000000
+             */
+            deposit?: string | null;
+            /**
+             * @description The StakeAddress index of the reward address to receive the deposit when it is repaid.
+             * @example stake1uy6yzwsxxc28lfms0qmpxvyz9a7y770rtcqx9y96m42cttqwvp4m5
+             */
+            return_address?: string;
+            /**
+             * @description Shows the epoch at which this governance action was proposed.
+             * @example 660
+             */
+            proposed_epoch?: number;
+            /**
+             * @description If not null, then this proposal has been ratified at the specified epoch.
+             * @example 670
+             */
+            ratified_epoch?: number | null;
+            /**
+             * @description If not null, then this proposal has been enacted at the specified epoch.
+             * @example 675
+             */
+            enacted_epoch?: number | null;
+            /**
+             * @description If not null, then this proposal has been dropped (expired/enacted) at the specified epoch.
+             * @example 680
+             */
+            dropped_epoch?: number | null;
+            /**
+             * @description If not null, then this proposal has been expired at the specified epoch.
+             * @example 680
+             */
+            expired_epoch?: number | null;
+            /** @description Shows the epoch at which this governance action is expected to expire. */
+            expiration?: number | null;
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
+            /**
+             * @description The payload as JSON
+             * @example {
+             *       "body": {
+             *         "title": "...",
+             *         "...": "...",
+             *         "references": [
+             *           {
+             *             "uri": "...",
+             *             "@type": "Other",
+             *             "label": "Hardfork to PV10"
+             *           }
+             *         ]
+             *       },
+             *       "authors": [
+             *         {
+             *           "name": "...",
+             *           "witness": {
+             *             "publicKey": "...",
+             *             "signature": "...",
+             *             "witnessAlgorithm": "ed25519"
+             *           }
+             *         }
+             *       ],
+             *       "@context": {
+             *         "body": {
+             *           "@id": "CIP108:body",
+             *           "@context": {
+             *             "title": "CIP108:title",
+             *             "abstract": "CIP108:abstract",
+             *             "rationale": "CIP108:rationale",
+             *             "motivation": "CIP108:motivation",
+             *             "references": {
+             *               "@id": "CIP108:references",
+             *               "@context": {
+             *                 "uri": "CIP100:reference-uri",
+             *                 "Other": "CIP100:OtherReference",
+             *                 "label": "CIP100:reference-label",
+             *                 "referenceHash": {
+             *                   "@id": "CIP108:referenceHash",
+             *                   "@context": {
+             *                     "hashDigest": "CIP108:hashDigest",
+             *                     "hashAlgorithm": "CIP100:hashAlgorithm"
+             *                   }
+             *                 },
+             *                 "GovernanceMetadata": "CIP100:GovernanceMetadataReference"
+             *               },
+             *               "@container": "@set"
+             *             }
+             *           }
+             *         },
+             *         "CIP100": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#",
+             *         "CIP108": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0108/README.md#",
+             *         "authors": {
+             *           "@id": "CIP100:authors",
+             *           "@context": {
+             *             "name": "http://xmlns.com/foaf/0.1/name",
+             *             "witness": {
+             *               "@id": "CIP100:witness",
+             *               "@context": {
+             *                 "publicKey": "CIP100:publicKey",
+             *                 "signature": "CIP100:signature",
+             *                 "witnessAlgorithm": "CIP100:witnessAlgorithm"
+             *               }
+             *             }
+             *           },
+             *           "@container": "@set"
+             *         },
+             *         "@language": "en-us",
+             *         "hashAlgorithm": "CIP100:hashAlgorithm"
+             *       },
+             *       "hashAlgorithm": "blake2b-256"
+             *     }
+             */
+            meta_json?: Record<string, unknown> | null;
+            /** @description Comment attached to the metadata */
+            meta_comment?: string | null;
+            /**
+             * @description The language described in the context of the metadata as per CIP-100
+             * @example en-us
+             */
+            meta_language?: string | null;
+            /**
+             * @description Indicate whether data is invalid
+             * @example null
+             */
+            meta_is_valid?: boolean | null;
+            /** @description The array of amounts withdrawn from treasury into specified stake addresses by this proposal */
+            withdrawal?: {
+                /**
+                 * @description Cardano staking address (reward account) in bech32 format
+                 * @example stake1u8yxtugdv63wxafy9d00nuz6hjyyp4qnggvc9a3vxh8yl0ckml2uz
+                 */
+                stake_address?: string;
+                /** @example 31235800000 */
+                amount?: string;
+            }[];
+            /**
+             * @description If not null, the proposed new parameter set
+             * @example {
+             *       "key_deposit": 1000000
+             *     }
+             */
+            param_proposal?: Record<string, unknown> | null;
+        }[];
         /** @description Summary of votes for given proposal */
         proposal_voting_summary: {
-            proposal_type?: components["schemas"]["proposal_list"][number]["proposal_type"];
+            /**
+             * @description Proposal Action Type
+             * @example ParameterChange
+             * @enum {string}
+             */
+            proposal_type?: "ParameterChange" | "HardForkInitiation" | "TreasuryWithdrawals" | "NoConfidence" | "NewCommittee" | "NewConstitution" | "InfoAction";
             /**
              * @description Epoch for which data was collated
              * @example 441
@@ -4485,7 +7839,11 @@ export type components = {
         }[];
         /** @description List of all votes cast on specified governance action */
         proposal_votes: {
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
             /**
              * @description The role of the voter
              * @example DRep
@@ -4502,10 +7860,27 @@ export type components = {
              * @example 6e4069625cad00002da7d1fc444352e67613e895ca610bd3506bfafd
              */
             voter_hex?: string;
-            voter_has_script?: components["schemas"]["drep_info"][number]["has_script"];
-            vote?: components["schemas"]["drep_votes"][number]["vote"];
-            meta_url?: components["schemas"]["drep_metadata"][number]["meta_url"];
-            meta_hash?: components["schemas"]["drep_metadata"][number]["meta_hash"];
+            /**
+             * @description Flag which shows if this credential is a script hash
+             * @example false
+             */
+            voter_has_script?: boolean;
+            /**
+             * @description Actual Vote casted
+             * @example Yes
+             * @enum {string}
+             */
+            vote?: "Yes" | "No" | "Abstain";
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
         }[];
         /** @description List of all votes cast on specified governance action */
         vote_list: {
@@ -4514,25 +7889,162 @@ export type components = {
              * @example e239058473ab5ab1f5829b9058a93cbd0daaf72f9252cc16b34925cd87b37d35
              */
             vote_tx_hash?: string;
-            voter_role?: components["schemas"]["proposal_votes"][number]["voter_role"];
-            voter_id?: components["schemas"]["proposal_votes"][number]["voter_id"];
-            proposal_id?: components["schemas"]["proposal_list"][number]["proposal_id"];
-            proposal_tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            proposal_index?: components["schemas"]["proposal_list"][number]["proposal_index"];
-            proposal_type?: components["schemas"]["proposal_list"][number]["proposal_type"];
-            epoch_no?: components["schemas"]["blocks"][number]["epoch_no"];
-            block_height?: components["schemas"]["blocks"][number]["block_height"];
-            block_time?: components["schemas"]["blocks"][number]["block_time"];
-            vote?: components["schemas"]["drep_votes"][number]["vote"];
-            meta_url?: components["schemas"]["drep_metadata"][number]["meta_url"];
-            meta_hash?: components["schemas"]["drep_metadata"][number]["meta_hash"];
-            meta_json?: components["schemas"]["drep_metadata"][number]["meta_json"];
+            /**
+             * @description The role of the voter
+             * @example DRep
+             * @enum {string}
+             */
+            voter_role?: "ConstitutionalCommittee" | "DRep" | "SPO";
+            /**
+             * @description Voter's DRep ID (CIP-129 bech32 format), pool ID (bech32 format) or committee hot ID (CIP-129 bech32 format)
+             * @example drep1yfhyq6tztjksqqpd5lglc3zr2tn8vylgjh9xzz7n2p4l4lgk3qam3
+             */
+            voter_id?: string;
+            /**
+             * @description Proposal Action ID in accordance with CIP-129 format
+             * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
+             */
+            proposal_id?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
+            /**
+             * @description Index of governance proposal in transaction
+             * @example 0
+             */
+            proposal_index?: number;
+            /**
+             * @description Proposal Action Type
+             * @example ParameterChange
+             * @enum {string}
+             */
+            proposal_type?: "ParameterChange" | "HardForkInitiation" | "TreasuryWithdrawals" | "NoConfidence" | "NewCommittee" | "NewConstitution" | "InfoAction";
+            /**
+             * @description Epoch number of the block
+             * @example 117
+             */
+            epoch_no?: number;
+            /**
+             * @description Block height
+             * @example 1794506
+             */
+            block_height?: number;
+            /**
+             * @description UNIX timestamp of the block
+             * @example 1704757130
+             */
+            block_time?: number;
+            /**
+             * @description Actual Vote casted
+             * @example Yes
+             * @enum {string}
+             */
+            vote?: "Yes" | "No" | "Abstain";
+            /**
+             * @description A URL to a JSON payload of metadata
+             * @example https://hornan7.github.io/Vote_Context.jsonld
+             */
+            meta_url?: string | null;
+            /**
+             * @description A hash of the contents of the metadata URL
+             * @example dc208474e195442d07a5b6d42af19bb2db02229427dfb53ab23122e6b0e2487d
+             */
+            meta_hash?: string | null;
+            /**
+             * @description The payload as JSON
+             * @example {
+             *       "body": {
+             *         "title": "...",
+             *         "...": "...",
+             *         "references": [
+             *           {
+             *             "uri": "...",
+             *             "@type": "Other",
+             *             "label": "Hardfork to PV10"
+             *           }
+             *         ]
+             *       },
+             *       "authors": [
+             *         {
+             *           "name": "...",
+             *           "witness": {
+             *             "publicKey": "...",
+             *             "signature": "...",
+             *             "witnessAlgorithm": "ed25519"
+             *           }
+             *         }
+             *       ],
+             *       "@context": {
+             *         "body": {
+             *           "@id": "CIP108:body",
+             *           "@context": {
+             *             "title": "CIP108:title",
+             *             "abstract": "CIP108:abstract",
+             *             "rationale": "CIP108:rationale",
+             *             "motivation": "CIP108:motivation",
+             *             "references": {
+             *               "@id": "CIP108:references",
+             *               "@context": {
+             *                 "uri": "CIP100:reference-uri",
+             *                 "Other": "CIP100:OtherReference",
+             *                 "label": "CIP100:reference-label",
+             *                 "referenceHash": {
+             *                   "@id": "CIP108:referenceHash",
+             *                   "@context": {
+             *                     "hashDigest": "CIP108:hashDigest",
+             *                     "hashAlgorithm": "CIP100:hashAlgorithm"
+             *                   }
+             *                 },
+             *                 "GovernanceMetadata": "CIP100:GovernanceMetadataReference"
+             *               },
+             *               "@container": "@set"
+             *             }
+             *           }
+             *         },
+             *         "CIP100": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0100/README.md#",
+             *         "CIP108": "https://github.com/cardano-foundation/CIPs/blob/master/CIP-0108/README.md#",
+             *         "authors": {
+             *           "@id": "CIP100:authors",
+             *           "@context": {
+             *             "name": "http://xmlns.com/foaf/0.1/name",
+             *             "witness": {
+             *               "@id": "CIP100:witness",
+             *               "@context": {
+             *                 "publicKey": "CIP100:publicKey",
+             *                 "signature": "CIP100:signature",
+             *                 "witnessAlgorithm": "CIP100:witnessAlgorithm"
+             *               }
+             *             }
+             *           },
+             *           "@container": "@set"
+             *         },
+             *         "@language": "en-us",
+             *         "hashAlgorithm": "CIP100:hashAlgorithm"
+             *       },
+             *       "hashAlgorithm": "blake2b-256"
+             *     }
+             */
+            meta_json?: Record<string, unknown> | null;
         }[];
         /** @description Current governance committee */
         committee_info: {
-            proposal_id?: components["schemas"]["proposal_list"][number]["proposal_id"];
-            proposal_tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            proposal_index?: components["schemas"]["proposal_list"][number]["proposal_index"];
+            /**
+             * @description Proposal Action ID in accordance with CIP-129 format
+             * @example gov_action17m93skslaxyd45gpr6ernkdzs852h564wsterr8l6lheu7hu7kvsqecyqdh
+             */
+            proposal_id?: string;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            proposal_tx_hash?: string;
+            /**
+             * @description Index of governance proposal in transaction
+             * @example 0
+             */
+            proposal_index?: number;
             /** @example 67 */
             quorum_numerator?: number;
             /** @example 100 */
@@ -4593,7 +8105,7 @@ export type components = {
              * @description Data in JSON format
              * @example null
              */
-            value?: Record<string, never> | null;
+            value?: Record<string, unknown> | null;
             /**
              * @description Script bytes (cborSeq)
              * @example 5907f4010000332323232323232323233223232323232332232323232322223232533532533533355300712001323212330012233350052200200200100235001220011233001225335002101710010142325335333573466e3cd400488008d4020880080580544ccd5cd19b873500122001350082200101601510153500122002353500122002222222222200a101413357389201115554784f206e6f7420636f6e73756d6564000133333573466e1cd55cea8012400046644246600200600464646464646464646464646666ae68cdc39aab9d500a480008cccccccccc888888888848cccccccccc00402c02802402001c01801401000c008cd40508c8c8cccd5cd19b8735573aa0049000119910919800801801180f9aba150023019357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854028cd4050054d5d0a804999aa80bbae501635742a010666aa02eeb94058d5d0a80399a80a0109aba15006335014335502402275a6ae854014c8c8c8cccd5cd19b8735573aa00490001199109198008018011919191999ab9a3370e6aae754009200023322123300100300233502575a6ae854008c098d5d09aba2500223263533573805e05c05a05826aae7940044dd50009aba150023232323333573466e1cd55cea8012400046644246600200600466a04aeb4d5d0a80118131aba135744a004464c6a66ae700bc0b80b40b04d55cf280089baa001357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854010cd4051d71aba15003335014335502475c40026ae854008c070d5d09aba2500223263533573804e04c04a04826ae8940044d5d1280089aba25001135744a00226ae8940044d5d1280089aba25001135744a00226aae7940044dd50009aba150023232323333573466e1d400520062321222230040053019357426aae79400c8cccd5cd19b875002480108c848888c008014c06cd5d09aab9e500423333573466e1d400d20022321222230010053015357426aae7940148cccd5cd19b875004480008c848888c00c014dd71aba135573ca00c464c6a66ae7008808408007c0780740704d55cea80089baa001357426ae8940088c98d4cd5ce00d80d00c80c080c89931a99ab9c4910350543500019018135573ca00226ea8004c8004d5405888448894cd40044d400c88004884ccd401488008c010008ccd54c01c4800401401000448c88c008dd6000990009aa80b111999aab9f00125009233500830043574200460066ae880080548c8c8c8cccd5cd19b8735573aa00690001199911091998008020018011919191999ab9a3370e6aae7540092000233221233001003002301735742a00466a01c02c6ae84d5d1280111931a99ab9c01b01a019018135573ca00226ea8004d5d0a801999aa803bae500635742a00466a014eb8d5d09aba2500223263533573802e02c02a02826ae8940044d55cf280089baa0011335500175ceb44488c88c008dd5800990009aa80a11191999aab9f0022500823350073355017300635573aa004600a6aae794008c010d5d100180a09aba100111220021221223300100400312232323333573466e1d4005200023212230020033005357426aae79400c8cccd5cd19b8750024800884880048c98d4cd5ce00980900880800789aab9d500113754002464646666ae68cdc39aab9d5002480008cc8848cc00400c008c014d5d0a8011bad357426ae8940088c98d4cd5ce00800780700689aab9e5001137540024646666ae68cdc39aab9d5001480008dd71aba135573ca004464c6a66ae7003803403002c4dd500089119191999ab9a3370ea00290021091100091999ab9a3370ea00490011190911180180218031aba135573ca00846666ae68cdc3a801a400042444004464c6a66ae7004404003c0380340304d55cea80089baa0012323333573466e1d40052002200523333573466e1d40092000200523263533573801a01801601401226aae74dd5000891001091000919191919191999ab9a3370ea002900610911111100191999ab9a3370ea004900510911111100211999ab9a3370ea00690041199109111111198008048041bae35742a00a6eb4d5d09aba2500523333573466e1d40112006233221222222233002009008375c6ae85401cdd71aba135744a00e46666ae68cdc3a802a400846644244444446600c01201060186ae854024dd71aba135744a01246666ae68cdc3a8032400446424444444600e010601a6ae84d55cf280591999ab9a3370ea00e900011909111111180280418071aba135573ca018464c6a66ae7004c04804404003c03803403002c0284d55cea80209aab9e5003135573ca00426aae7940044dd50009191919191999ab9a3370ea002900111999110911998008028020019bad35742a0086eb4d5d0a8019bad357426ae89400c8cccd5cd19b875002480008c8488c00800cc020d5d09aab9e500623263533573801801601401201026aae75400c4d5d1280089aab9e500113754002464646666ae68cdc3a800a400446424460020066eb8d5d09aab9e500323333573466e1d400920002321223002003375c6ae84d55cf280211931a99ab9c009008007006005135573aa00226ea800444888c8c8cccd5cd19b8735573aa0049000119aa80518031aba150023005357426ae8940088c98d4cd5ce00480400380309aab9e5001137540029309000a490350543100112212330010030021123230010012233003300200200133512233002489209366f09fe40eaaeb17d3cb6b0b61e087d664174c39a48a986f86b2b0ba6e2a7b00480008848cc00400c0088005
@@ -4607,17 +8119,46 @@ export type components = {
         }[];
         /** @description List of script and creation tx hash pairs */
         script_list: {
-            script_hash?: components["schemas"]["script_info"][number]["script_hash"];
-            creation_tx_hash?: components["schemas"]["script_info"][number]["creation_tx_hash"];
-            type?: components["schemas"]["script_info"][number]["type"];
-            size?: components["schemas"]["script_info"][number]["size"];
+            /**
+             * @description Hash of a script
+             * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+             */
+            script_hash?: string | null;
+            /**
+             * @description Hash of the script creation transaction
+             * @example 255f061502ad83230351fbcf2d9fade1b5d118d332f92c9861075010a1fe3fbe
+             */
+            creation_tx_hash?: string;
+            /**
+             * @description Type of the script
+             * @example plutusV1
+             * @enum {string}
+             */
+            type?: "plutusV1" | "plutusV2" | "timelock" | "multisig";
+            /**
+             * @description The size of the CBOR serialised script (in bytes)
+             * @example 2039
+             */
+            size?: number;
         }[];
         /** @description Array of all redeemers for a given script hash */
         script_redeemers: {
-            script_hash?: components["schemas"]["script_info"][number]["script_hash"];
+            /**
+             * @description Hash of a script
+             * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+             */
+            script_hash?: string | null;
             redeemers?: {
-                tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-                tx_index?: components["schemas"]["utxo_infos"][number]["tx_index"];
+                /**
+                 * @description Hash identifier of the transaction
+                 * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+                 */
+                tx_hash?: string;
+                /**
+                 * @description Index of UTxO in the transaction
+                 * @example 0
+                 */
+                tx_index?: number;
                 /**
                  * @description The budget in Memory to run a script
                  * @example 520448
@@ -4644,21 +8185,53 @@ export type components = {
                  * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
                  */
                 datum_hash?: string | null;
-                datum_value?: components["schemas"]["script_info"][number]["value"];
+                /**
+                 * @description Data in JSON format
+                 * @example null
+                 */
+                datum_value?: Record<string, unknown> | null;
             }[];
         }[];
         /** @description List of all unspent utxos with a reference script matching given script hashes */
         script_utxos: {
-            script_hash?: components["schemas"]["script_info"][number]["script_hash"];
-            tx_hash?: components["schemas"]["utxo_infos"][number]["tx_hash"];
-            tx_index?: components["schemas"]["utxo_infos"][number]["tx_index"];
+            /**
+             * @description Hash of a script
+             * @example bfa7ffa9b2e164873db6ac6d0528c82e212963bc62e10fd1d81da4af
+             */
+            script_hash?: string | null;
+            /**
+             * @description Hash identifier of the transaction
+             * @example f144a8264acf4bdfe2e1241170969c930d64ab6b0996a4a45237b623f1dd670e
+             */
+            tx_hash?: string;
+            /**
+             * @description Index of UTxO in the transaction
+             * @example 0
+             */
+            tx_index?: number;
         }[];
         /** @description Array of datum information for given datum hashes */
         datum_info: {
-            datum_hash?: NonNullable<components["schemas"]["script_redeemers"][number]["redeemers"]>[number]["datum_hash"];
-            creation_tx_hash?: components["schemas"]["script_info"][number]["creation_tx_hash"];
-            value?: components["schemas"]["script_info"][number]["value"];
-            bytes?: components["schemas"]["script_info"][number]["bytes"];
+            /**
+             * @description The Hash of the Plutus Data
+             * @example 5a595ce795815e81d22a1a522cf3987d546dc5bb016de61b002edd63a5413ec4
+             */
+            datum_hash?: string | null;
+            /**
+             * @description Hash of the script creation transaction
+             * @example 255f061502ad83230351fbcf2d9fade1b5d118d332f92c9861075010a1fe3fbe
+             */
+            creation_tx_hash?: string;
+            /**
+             * @description Data in JSON format
+             * @example null
+             */
+            value?: Record<string, unknown> | null;
+            /**
+             * @description Script bytes (cborSeq)
+             * @example 5907f4010000332323232323232323233223232323232332232323232322223232533532533533355300712001323212330012233350052200200200100235001220011233001225335002101710010142325335333573466e3cd400488008d4020880080580544ccd5cd19b873500122001350082200101601510153500122002353500122002222222222200a101413357389201115554784f206e6f7420636f6e73756d6564000133333573466e1cd55cea8012400046644246600200600464646464646464646464646666ae68cdc39aab9d500a480008cccccccccc888888888848cccccccccc00402c02802402001c01801401000c008cd40508c8c8cccd5cd19b8735573aa0049000119910919800801801180f9aba150023019357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854028cd4050054d5d0a804999aa80bbae501635742a010666aa02eeb94058d5d0a80399a80a0109aba15006335014335502402275a6ae854014c8c8c8cccd5cd19b8735573aa00490001199109198008018011919191999ab9a3370e6aae754009200023322123300100300233502575a6ae854008c098d5d09aba2500223263533573805e05c05a05826aae7940044dd50009aba150023232323333573466e1cd55cea8012400046644246600200600466a04aeb4d5d0a80118131aba135744a004464c6a66ae700bc0b80b40b04d55cf280089baa001357426ae8940088c98d4cd5ce01581501481409aab9e5001137540026ae854010cd4051d71aba15003335014335502475c40026ae854008c070d5d09aba2500223263533573804e04c04a04826ae8940044d5d1280089aba25001135744a00226ae8940044d5d1280089aba25001135744a00226aae7940044dd50009aba150023232323333573466e1d400520062321222230040053019357426aae79400c8cccd5cd19b875002480108c848888c008014c06cd5d09aab9e500423333573466e1d400d20022321222230010053015357426aae7940148cccd5cd19b875004480008c848888c00c014dd71aba135573ca00c464c6a66ae7008808408007c0780740704d55cea80089baa001357426ae8940088c98d4cd5ce00d80d00c80c080c89931a99ab9c4910350543500019018135573ca00226ea8004c8004d5405888448894cd40044d400c88004884ccd401488008c010008ccd54c01c4800401401000448c88c008dd6000990009aa80b111999aab9f00125009233500830043574200460066ae880080548c8c8c8cccd5cd19b8735573aa00690001199911091998008020018011919191999ab9a3370e6aae7540092000233221233001003002301735742a00466a01c02c6ae84d5d1280111931a99ab9c01b01a019018135573ca00226ea8004d5d0a801999aa803bae500635742a00466a014eb8d5d09aba2500223263533573802e02c02a02826ae8940044d55cf280089baa0011335500175ceb44488c88c008dd5800990009aa80a11191999aab9f0022500823350073355017300635573aa004600a6aae794008c010d5d100180a09aba100111220021221223300100400312232323333573466e1d4005200023212230020033005357426aae79400c8cccd5cd19b8750024800884880048c98d4cd5ce00980900880800789aab9d500113754002464646666ae68cdc39aab9d5002480008cc8848cc00400c008c014d5d0a8011bad357426ae8940088c98d4cd5ce00800780700689aab9e5001137540024646666ae68cdc39aab9d5001480008dd71aba135573ca004464c6a66ae7003803403002c4dd500089119191999ab9a3370ea00290021091100091999ab9a3370ea00490011190911180180218031aba135573ca00846666ae68cdc3a801a400042444004464c6a66ae7004404003c0380340304d55cea80089baa0012323333573466e1d40052002200523333573466e1d40092000200523263533573801a01801601401226aae74dd5000891001091000919191919191999ab9a3370ea002900610911111100191999ab9a3370ea004900510911111100211999ab9a3370ea00690041199109111111198008048041bae35742a00a6eb4d5d09aba2500523333573466e1d40112006233221222222233002009008375c6ae85401cdd71aba135744a00e46666ae68cdc3a802a400846644244444446600c01201060186ae854024dd71aba135744a01246666ae68cdc3a8032400446424444444600e010601a6ae84d55cf280591999ab9a3370ea00e900011909111111180280418071aba135573ca018464c6a66ae7004c04804404003c03803403002c0284d55cea80209aab9e5003135573ca00426aae7940044dd50009191919191999ab9a3370ea002900111999110911998008028020019bad35742a0086eb4d5d0a8019bad357426ae89400c8cccd5cd19b875002480008c8488c00800cc020d5d09aab9e500623263533573801801601401201026aae75400c4d5d1280089aab9e500113754002464646666ae68cdc3a800a400446424460020066eb8d5d09aab9e500323333573466e1d400920002321223002003375c6ae84d55cf280211931a99ab9c009008007006005135573aa00226ea800444888c8c8cccd5cd19b8735573aa0049000119aa80518031aba150023005357426ae8940088c98d4cd5ce00480400380309aab9e5001137540029309000a490350543100112212330010030021123230010012233003300200200133512233002489209366f09fe40eaaeb17d3cb6b0b61e087d664174c39a48a986f86b2b0ba6e2a7b00480008848cc00400c0088005
+             */
+            bytes?: string | null;
         }[];
         /** @description Current tip of the chain, identified by a slot and a block header hash. */
         ogmiostip: {
@@ -4690,7 +8263,7 @@ export type components = {
                  * @example df5678c9774b7bc8c60a4c83b63c3676e618640ad05f7d1ee775b68939cf77d1
                  */
                 id?: string;
-            } | string | number | unknown[] | Record<string, never> | null;
+            } | string | number | unknown[] | Record<string, unknown> | null;
         };
     };
     responses: {
@@ -4830,7 +8403,7 @@ export type components = {
         block_hashes: {
             content: {
                 "application/json": {
-                    _block_hashes: components["schemas"]["blocks"][number]["hash"][];
+                    _block_hashes: string[];
                 };
             };
         };
@@ -4838,7 +8411,7 @@ export type components = {
         block_tx_info: {
             content: {
                 "application/json": {
-                    _block_hashes: components["schemas"]["blocks"][number]["hash"][];
+                    _block_hashes: string[];
                     /**
                      * Format: boolean
                      * @description Controls whether to include transaction inputs in the result
@@ -5158,7 +8731,7 @@ export type components = {
                      */
                     method: "queryNetwork/blockHeight" | "queryNetwork/genesisConfiguration" | "queryNetwork/startTime" | "queryNetwork/tip" | "queryLedgerState/epoch" | "queryLedgerState/eraStart" | "queryLedgerState/eraSummaries" | "queryLedgerState/liveStakeDistribution" | "queryLedgerState/protocolParameters" | "queryLedgerState/proposedProtocolParameters" | "queryLedgerState/stakePools" | "submitTransaction" | "evaluateTransaction";
                     /** @description Any parameters relevant to the specific method to be called */
-                    params?: Record<string, never> | null;
+                    params?: Record<string, unknown> | null;
                 };
             };
         };

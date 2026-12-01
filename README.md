@@ -29,20 +29,20 @@ Each service lives in its own folder with its own setup notes and Docker Compose
 
 ## Git Submodules
 
-`koios-tiny/koios/koios-artifacts` is a Git submodule. It is declared in the repository root
-`.gitmodules`, so run these commands from the repository root.
+`koios-tiny/koios/koios-artifacts` is a Git submodule. It is declared in
+`.gitmodules`; run these commands from the repository root. Clone with `--recurse-submodules` to fetch it automatically.
 
 After cloning, fetch it at the pinned commit (the `koios-tiny` Docker build needs it):
 
 ```sh
-git submodule update --init mini-app-graph-services/koios-tiny/koios/koios-artifacts
+git submodule update --init koios-tiny/koios/koios-artifacts
 ```
 
 To move it to the latest upstream commit:
 
 ```sh
-git submodule update --init --remote mini-app-graph-services/koios-tiny/koios/koios-artifacts
+git submodule update --init --remote koios-tiny/koios/koios-artifacts
 git submodule status
-git add mini-app-graph-services/koios-tiny/koios/koios-artifacts
-git commit -m "mini-app-graph-services: bump koios-artifacts"
+git add koios-tiny/koios/koios-artifacts
+git commit -m "Bump koios-artifacts"
 ```

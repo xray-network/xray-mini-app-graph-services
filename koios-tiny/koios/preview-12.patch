@@ -1,0 +1,182 @@
+Preview RPC type changes from cardano-community/koios-artifacts #433 (CC BY 4.0).
+https://github.com/cardano-community/koios-artifacts/commit/b37b3b6f097e9e39374ca70385670775b0e0e705
+Only the RPC changes are included. The upstream cache and API spec edits are omitted.
+
+diff --git a/files/grest/rpc/01_blockchain/era_summaries.sql b/files/grest/rpc/01_blockchain/era_summaries.sql
+index d320810..1aa0f32 100644
+--- a/files/grest/rpc/01_blockchain/era_summaries.sql
++++ b/files/grest/rpc/01_blockchain/era_summaries.sql
+@@ -25,3 +25,3 @@ AS $$
+   FROM grest.era_map AS em
+-  LEFT JOIN public.epoch_param AS ep ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++  LEFT JOIN public.epoch_param AS ep ON ep.protocol_major::text = em.protocol_major::text
+   LEFT JOIN grest.epoch_info_cache AS ei ON ep.epoch_no = ei.epoch_no
+diff --git a/files/grest/rpc/01_blockchain/tip.sql b/files/grest/rpc/01_blockchain/tip.sql
+index 5382fc8..9c130f5 100644
+--- a/files/grest/rpc/01_blockchain/tip.sql
++++ b/files/grest/rpc/01_blockchain/tip.sql
+@@ -24,3 +24,3 @@ AS $$
+   LEFT JOIN public.epoch_param AS ep ON ep.epoch_no = b.epoch_no
+-  LEFT JOIN grest.era_map em ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++  LEFT JOIN grest.era_map em ON ep.protocol_major::text = em.protocol_major::text
+   ORDER BY b.id DESC
+diff --git a/files/grest/rpc/blocks/block_info.sql b/files/grest/rpc/blocks/block_info.sql
+index a3b839c..e5dd7fd 100644
+--- a/files/grest/rpc/blocks/block_info.sql
++++ b/files/grest/rpc/blocks/block_info.sql
+@@ -15,4 +15,4 @@ RETURNS TABLE (
+   pool varchar,
+-  proto_major word31type,
+-  proto_minor word31type,
++  proto_major word63type,
++  proto_minor word63type,
+   total_output text,
+@@ -64,4 +64,4 @@ BEGIN
+     cardano.bech32_encode('pool', ph.hash_raw)::varchar AS pool,
+-    b.proto_major,
+-    b.proto_minor,
++    b.proto_major::word63type,
++    b.proto_minor::word63type,
+     block_data.total_output::text,
+@@ -82,3 +82,3 @@ BEGIN
+     LEFT JOIN public.epoch_param AS ep ON ep.epoch_no = b.epoch_no
+-    LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++    LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text
+     LEFT JOIN public.slot_leader AS sl ON sl.id = b.slot_leader_id
+diff --git a/files/grest/rpc/blocks/blocks.sql b/files/grest/rpc/blocks/blocks.sql
+index 2e42629..b815737 100644
+--- a/files/grest/rpc/blocks/blocks.sql
++++ b/files/grest/rpc/blocks/blocks.sql
+@@ -12,4 +12,4 @@ RETURNS TABLE (
+   pool varchar,
+-  proto_major word31type,
+-  proto_minor word31type,
++  proto_major word63type,
++  proto_minor word63type,
+   op_cert_counter word63type,
+diff --git a/files/grest/rpc/epoch/epoch_block_protocols.sql b/files/grest/rpc/epoch/epoch_block_protocols.sql
+index 1fca5ff..8c919ab 100644
+--- a/files/grest/rpc/epoch/epoch_block_protocols.sql
++++ b/files/grest/rpc/epoch/epoch_block_protocols.sql
+@@ -2,4 +2,4 @@ CREATE OR REPLACE FUNCTION grest.epoch_block_protocols(_epoch_no numeric DEFAULT
+ RETURNS TABLE (
+-  proto_major word31type,
+-  proto_minor word31type,
++  proto_major word63type,
++  proto_minor word63type,
+   era varchar,
+@@ -13,4 +13,4 @@ BEGIN
+       SELECT
+-        b.proto_major,
+-        b.proto_minor,
++        b.proto_major::word63type,
++        b.proto_minor::word63type,
+         em.era,
+@@ -19,3 +19,3 @@ BEGIN
+         LEFT JOIN public.epoch_param AS ep ON ep.epoch_no = b.epoch_no
+-        LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++        LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text
+       WHERE b.epoch_no = _epoch_no::word31type
+@@ -26,4 +26,4 @@ BEGIN
+       SELECT
+-        b.proto_major,
+-        b.proto_minor,
++        b.proto_major::word63type,
++        b.proto_minor::word63type,
+         em.era,
+@@ -32,3 +32,3 @@ BEGIN
+         LEFT JOIN public.epoch_param AS ep ON ep.epoch_no = b.epoch_no
+-        LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++        LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text
+       WHERE b.epoch_no = (SELECT MAX(epoch_param.epoch_no) FROM public.epoch_param)
+diff --git a/files/grest/rpc/epoch/epoch_info.sql b/files/grest/rpc/epoch/epoch_info.sql
+index aa5d4f2..88285e3 100644
+--- a/files/grest/rpc/epoch/epoch_info.sql
++++ b/files/grest/rpc/epoch/epoch_info.sql
+@@ -50,3 +50,3 @@ BEGIN
+   LEFT JOIN epoch_param AS ep ON ep.epoch_no = ei.epoch_no
+-  LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++  LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text
+   LEFT JOIN grest.epoch_active_stake_cache AS eas ON eas.epoch_no = ei.epoch_no
+diff --git a/files/grest/rpc/epoch/epoch_params.sql b/files/grest/rpc/epoch/epoch_params.sql
+index a7082a7..58d0dec 100644
+--- a/files/grest/rpc/epoch/epoch_params.sql
++++ b/files/grest/rpc/epoch/epoch_params.sql
+@@ -4,11 +4,11 @@ RETURNS TABLE (
+   era varchar,
+-  min_fee_a word31type,
+-  min_fee_b word31type,
+-  max_block_size word31type,
+-  max_tx_size word31type,
+-  max_bh_size word31type,
++  min_fee_a word64type,
++  min_fee_b word64type,
++  max_block_size word64type,
++  max_tx_size word64type,
++  max_bh_size word64type,
+   key_deposit text,
+   pool_deposit text,
+-  max_epoch word31type,
+-  optimal_pool_count word31type,
++  max_epoch word64type,
++  optimal_pool_count word64type,
+   influence double precision,
+@@ -19,3 +19,3 @@ RETURNS TABLE (
+   protocol_major word31type,
+-  protocol_minor word31type,
++  protocol_minor word63type,
+   min_utxo_value text,
+@@ -65,11 +65,11 @@ BEGIN
+       em.era,
+-      ep.min_fee_a AS min_fee_a,
+-      ep.min_fee_b AS min_fee_b,
+-      ep.max_block_size AS max_block_size,
+-      ep.max_tx_size AS max_tx_size,
+-      ep.max_bh_size AS max_bh_size,
++      ep.min_fee_a::word64type AS min_fee_a,
++      ep.min_fee_b::word64type AS min_fee_b,
++      ep.max_block_size::word64type AS max_block_size,
++      ep.max_tx_size::word64type AS max_tx_size,
++      ep.max_bh_size::word64type AS max_bh_size,
+       ep.key_deposit::text AS key_deposit,
+       ep.pool_deposit::text AS pool_deposit,
+-      ep.max_epoch AS max_epoch,
+-      ep.optimal_pool_count AS optimal_pool_count,
++      ep.max_epoch::word64type AS max_epoch,
++      ep.optimal_pool_count::word64type AS optimal_pool_count,
+       ep.influence AS influence,
+@@ -80,3 +80,3 @@ BEGIN
+       ep.protocol_major AS protocol_major,
+-      ep.protocol_minor AS protocol_minor,
++      ep.protocol_minor::word63type AS protocol_minor,
+       ep.min_utxo_value::text AS min_utxo_value,
+@@ -119,3 +119,3 @@ BEGIN
+     FROM public.epoch_param AS ep
+-    LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text AND ep.protocol_minor::text = em.protocol_minor::text
++    LEFT JOIN grest.era_map AS em ON ep.protocol_major::text = em.protocol_major::text
+     LEFT JOIN grest.epoch_info_cache AS ei ON ei.epoch_no = ep.epoch_no
+diff --git a/files/grest/rpc/governance/committee_info.sql b/files/grest/rpc/governance/committee_info.sql
+index c4c6419..6b60510 100644
+--- a/files/grest/rpc/governance/committee_info.sql
++++ b/files/grest/rpc/governance/committee_info.sql
+@@ -5,4 +5,4 @@ RETURNS TABLE (
+   proposal_index bigint,
+-  quorum_numerator bigint,
+-  quorum_denominator bigint,
++  quorum_numerator word64type,
++  quorum_denominator word64type,
+   members jsonb
+@@ -46,4 +46,4 @@ BEGIN
+         gap_index,
+-        NULL::bigint,
+-        NULL::bigint,
++        NULL::word64type,
++        NULL::word64type,
+         NULL::jsonb
+@@ -65,4 +65,4 @@ BEGIN
+         END,
+-        c.quorum_numerator,
+-        c.quorum_denominator,
++        c.quorum_numerator::word64type,
++        c.quorum_denominator::word64type,
+         JSONB_AGG(

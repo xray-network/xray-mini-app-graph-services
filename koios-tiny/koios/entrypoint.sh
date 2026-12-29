@@ -26,11 +26,13 @@ check_db_status() {
     err_exit "PGPASSFILE env variable not set or pointing to a non-existing file: ${PGPASSFILE}\n ${DOCS_URL}/Build/dbsync"
   fi
   # Check the migrated database before resetting any existing Koios objects.
+  local stage=52
+  [[ $NETWORK == preview ]] && stage=58
   if [[ $(psql -XqtA -d "$PGDATABASE" -c "
       SELECT network_name FROM public.meta
-      WHERE (SELECT stage_two FROM public.schema_version) >= 52
+      WHERE (SELECT stage_two FROM public.schema_version) >= $stage
         AND EXISTS (SELECT FROM public.epoch_param WHERE protocol_major >= 5)") != "$NETWORK" ]]; then
-    err_exit "Expected $NETWORK after db-sync migrations (stage_two >= 52) and Alonzo sync. Check POSTGRES_DB and db-sync logs."
+    err_exit "Expected $NETWORK after db-sync migrations (stage_two >= $stage) and Alonzo sync. Check POSTGRES_DB and db-sync logs."
   fi
 
   return 0
@@ -93,6 +95,11 @@ populate_genesis_table() {
   ALGENESIS="$(jq -c . <"${ALONZO_GENESIS_JSON}")"
 
   insert_genesis_table_data "${ALGENESIS}" "${SHGENESIS[@]}"
+  if [[ $NETWORK == preview ]]; then
+    psql "$PGDATABASE" -Xq -v ON_ERROR_STOP=1 -c "
+      INSERT INTO grest.era_map VALUES
+      ('Basho', 'Dijkstra', 12, 0, 'Leios', 'Ouroboros Linear Leios', 'Dijkstra HF')" || err_exit "Failed to register Preview protocol 12"
+  fi
 }
 
 setup_cron_jobs() {

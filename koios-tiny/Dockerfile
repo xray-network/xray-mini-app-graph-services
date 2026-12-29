@@ -25,6 +25,9 @@ COPY koios-tiny/koios/entrypoint.sh .
 COPY volumes/cardano-node-${NETWORK}-${CARDANO_NODE_ID}/config cardano-configurations
 
 COPY koios-tiny/koios/koios-artifacts/files/grest/rpc rpc
+# Preview only: wider protocol fields from cardano-community/koios-artifacts#433.
+COPY koios-tiny/koios/preview-12.patch /tmp/preview-12.patch
+RUN if [ "$NETWORK" = preview ]; then git apply -p3 /tmp/preview-12.patch; fi
 COPY koios-tiny/koios/extra-rpc rpc/extra-rpc
 
 COPY koios-tiny/koios/koios-artifacts/files/grest/cron/jobs cron

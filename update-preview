@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Update an existing Preview deployment. Each service keeps its own Compose project.
+set -euo pipefail
+cd "$(dirname "$0")"
+env_file=${1:-.env}
+export RESTORE_SNAPSHOT=
+export COMPOSE_REMOVE_ORPHANS=false
+
+compose() {
+  local dir=$1
+  shift
+  (cd "$dir" && docker compose --env-file "$env_file" -f docker-compose.yml "$@")
+}
+
+fail() { echo "$*" >&2; exit 1; }
+
+# Check the rendered targets and deployed containers before changing anything.
+for service in cardano-node cardano-db-sync ogmios koios-tiny; do
+  config=$(compose "$service" config --format json)
+  name=$(jq -er --arg s "$service" '.services[$s].container_name' <<<"$config")
+  [[ $name == "$service-preview-"?* ]] || fail "Refusing to update $name. Check $service/$env_file."
+  project=$(jq -er '.name' <<<"$config")
+  live=$(docker inspect --type container "$name")
+  jq -e --arg p "$project" --arg s "$service" '
+    .[0].Config.Labels | .["com.docker.compose.project"] == $p and .["com.docker.compose.service"] == $s
+  ' <<<"$live" >/dev/null || fail "Project mismatch for $name. Keep the existing Compose project name."
+  if [[ $service != cardano-node ]]; then
+    jq -e --arg s "$service" --arg id "$node_id" '
+      .services[$s] | if $s=="koios-tiny" then .build.args.CARDANO_NODE_ID==$id
+      else any(.volumes[]; .source | endswith("/cardano-node-preview-"+$id+"/ipc")) end
+    ' <<<"$config" >/dev/null || fail "$name must use Preview node $node_id."
+  fi
+  case $service in
+    cardano-node)
+      node_id=${name#cardano-node-preview-}
+      node_dir=$(jq -er '.services["cardano-node"].volumes[] | select(.target=="/config").source' <<<"$config")
+      jq -e --arg dir "$node_dir" '.[0].Mounts | any(.Destination=="/config" and .Source==$dir)' <<<"$live" >/dev/null ||
+        fail "The existing Preview node uses another config directory."
+      ;;
+    cardano-db-sync)
+      volume=$(jq -er '.volumes["db-sync-data"].name' <<<"$config")
+      jq -e --arg v "$volume" '.[0].Mounts | any(.Destination=="/var/lib/cexplorer" and .Name==$v)' <<<"$live" >/dev/null ||
+        fail "The existing Preview ledger volume does not match $volume."
+      database=$(jq -ec '.services["cardano-db-sync"].environment | [.POSTGRES_HOST,.POSTGRES_PORT,.POSTGRES_DB]' <<<"$config")
+      jq -e --argjson db "$database" '
+        .[0].Config.Env | index("POSTGRES_HOST="+$db[0]) and index("POSTGRES_PORT="+$db[1]) and index("POSTGRES_DB="+$db[2])
+      ' <<<"$live" >/dev/null || fail "Database settings differ from the existing Preview container."
+      ;;
+    koios-tiny)
+      [[ $(jq -c '.services["koios-tiny"].environment | [.POSTGRES_HOST,.POSTGRES_PORT,.POSTGRES_DB]' <<<"$config") == "$database" ]] ||
+        fail "Koios and db-sync must use the same Preview database."
+      ;;
+  esac
+  echo "Checked $name ($project)"
+done
+
+git submodule update --init koios-tiny/koios/koios-artifacts
+compose cardano-node pull cardano-node
+compose cardano-db-sync pull cardano-db-sync
+compose cardano-db-sync run --rm --no-deps -T --entrypoint sh cardano-db-sync -ec '
+  jq -e ".networkMagic == 2" /cardano-config/shelley-genesis.json >/dev/null ||
+    { echo "Expected Preview node configuration" >&2; exit 1; }
+  export PGPASSWORD="$POSTGRES_PASSWORD"
+  network=$(psql -XAt -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT network_name FROM public.meta")
+  [ "$network" = preview ] || { echo "Expected an existing Preview database" >&2; exit 1; }
+'
+# Complete potentially slow builds before stopping the old containers.
+compose ogmios build ogmios
+compose koios-tiny build koios-tiny
+
+for service in koios-tiny ogmios cardano-db-sync cardano-node; do
+  compose "$service" stop -t 300 "$service"
+done
+
+# Save the original files once. Keep the existing topology and chain data.
+compose cardano-node run --rm --no-deps -T --entrypoint bash cardano-node -ec '
+  src=/opt/cardano/config/preview
+  jq -e ".networkMagic == 2" /config/shelley-genesis.json >/dev/null
+  expected=$(jq -er ".Configuration.Protocol.DijkstraGenesisHash" "$src/config.json")
+  if [[ ! -f /config/dijkstra-genesis.json ||
+        $(<"$src/dijkstra-genesis.json") != "$(</config/dijkstra-genesis.json)" ||
+        $(jq -r ".Configuration.Protocol.DijkstraGenesisHash" /config/config.json) != "$expected" ]]; then
+    backup=$(mktemp -d /config/before-node-12.XXXXXX)
+    cp -p /config/*.json "$backup/"
+    echo "Saved previous Preview configuration in $backup"
+    cp -f "$src/"*-genesis.json "$src/checkpoints.json" /config/
+    cp -f "$src/config.json" /config/config.json
+  fi
+'
+
+for service in cardano-node cardano-db-sync ogmios koios-tiny; do
+  compose "$service" up -d --no-deps --no-build "$service"
+done
+echo "Preview update started. Check db-sync migrations and catch-up in the logs."
+compose cardano-db-sync logs --tail=20 cardano-db-sync

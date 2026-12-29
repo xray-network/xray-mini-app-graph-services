@@ -1,0 +1,13 @@
+# Compose selects these image pins using the service's existing NETWORK.
+services:
+  node-mainnet: &node
+    image: ghcr.io/intersectmbo/cardano-node:11.2.4
+  node-preprod: *node
+  node-preview:
+    image: ghcr.io/intersectmbo/cardano-node:12.0.1
+
+  db-sync-mainnet: &db-sync
+    image: ghcr.io/intersectmbo/cardano-db-sync:13.8.0.0
+  db-sync-preprod: *db-sync
+  db-sync-preview:
+    image: ghcr.io/intersectmbo/cardano-db-sync:preview-12

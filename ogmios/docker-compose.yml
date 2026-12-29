@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NETWORK: ${NETWORK}
     container_name: ogmios-${NETWORK}-${ID}
     ports:
       - ${OGMIOS_PORT}:1337

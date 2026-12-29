@@ -18,7 +18,7 @@ Each service lives in its own folder with its own setup notes and Docker Compose
 
 ## Environment Convention
 
-For existing preprod and preview deployments, see the [testnet upgrade guide](cardano-db-sync/UPGRADE.md).
+Run `./update-preview` from this directory to upgrade only the existing Preview stack. Read the [backup and upgrade instructions](cardano-db-sync/UPGRADE.md) first.
 
 - `ID` is used to generate service `container_name` values (for example, `service-${NETWORK}-${ID}`).
 - On the shared Docker network, other containers can use that container name as `host:port` when connecting between services.

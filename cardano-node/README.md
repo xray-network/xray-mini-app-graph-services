@@ -2,7 +2,7 @@
 
 Runs a Cardano node and exposes the socket and data volumes used by the rest of the stack.
 
-For existing preprod and preview deployments, follow the [stable upgrade guide](../cardano-db-sync/UPGRADE.md).
+For existing preprod and preview deployments, follow the [testnet upgrade guide](../cardano-db-sync/UPGRADE.md).
 
 ## Setup
 

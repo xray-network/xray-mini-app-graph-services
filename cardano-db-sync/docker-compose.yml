@@ -1,6 +1,8 @@
 services:
   cardano-db-sync:
-    image: ghcr.io/intersectmbo/cardano-db-sync:13.8.0.0
+    extends:
+      file: ../cardano-images.yml
+      service: db-sync-${NETWORK:?Set NETWORK in .env}
     container_name: cardano-db-sync-${NETWORK}-${ID}
     security_opt:
       - seccomp:unconfined

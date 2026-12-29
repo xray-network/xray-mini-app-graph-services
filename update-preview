@@ -17,6 +17,11 @@ fail() { echo "$*" >&2; exit 1; }
 # Check the rendered targets and deployed containers before changing anything.
 for service in cardano-node cardano-db-sync ogmios koios-tiny; do
   config=$(compose "$service" config --format json)
+  # Compose 2.25.0 emits YAML despite --format json (docker/compose#11646).
+  # Convert the already resolved model without expanding variables a second time.
+  if [[ $config != "{"* ]]; then
+    config=$(cd "$service" && docker compose --env-file "$env_file" -f - config --no-interpolate --format json <<<"$config")
+  fi
   name=$(jq -er --arg s "$service" '.services[$s].container_name' <<<"$config")
   [[ $name == "$service-preview-"?* ]] || fail "Refusing to update $name. Check $service/$env_file."
   project=$(jq -er '.name' <<<"$config")

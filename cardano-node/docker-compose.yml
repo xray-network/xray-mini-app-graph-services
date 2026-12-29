@@ -11,7 +11,6 @@ services:
     ports:
       - ${CARDANO_NODE_PORT}:3001
     volumes:
-      - ./config/dijkstra:/opt/cardano/config/dijkstra:ro
       - ../volumes/cardano-node-${NETWORK}-${ID}/db:/data/db
       - ../volumes/cardano-node-${NETWORK}-${ID}/ipc:/ipc
       - ../volumes/cardano-node-${NETWORK}-${ID}/config:/config
@@ -20,7 +19,7 @@ services:
       - -ec
       - |
         case "$$NETWORK" in
-          mainnet|preprod|preview|dijkstra) ;;
+          mainnet|preprod|preview) ;;
           *) echo "Unsupported network $$NETWORK" >&2; exit 1 ;;
         esac
         for file in "/opt/cardano/config/$$NETWORK/"*; do
@@ -28,10 +27,6 @@ services:
             cp -rL "$$file" /config/
           fi
         done
-        if [[ "$$NETWORK" == dijkstra ]]; then
-          jq -e '.networkMagic == 6' /config/shelley-genesis.json >/dev/null
-          jq -e '.Configuration.Testing | .ExperimentalHardForksEnabled and .TestDijkstraHardForkAtEpoch == 14' /config/config.json >/dev/null
-        fi
         # Custom mode uses the same mounted files as db-sync and Ogmios.
         unset NETWORK
         exec /usr/local/bin/entrypoint run "$@"

@@ -4,7 +4,7 @@ Upgrade one network at a time, starting with preprod. Run these commands from th
 
 Both networks use stable [cardano-node 11.2.4](https://github.com/IntersectMBO/cardano-node/releases/tag/11.2.4) and [db-sync 13.8.0.0](https://github.com/IntersectMBO/cardano-db-sync/releases/tag/13.8.0.0). Both keep the existing node config, database and LSM state. Startup applies five migrations to a 13.7.1.0 database. Allow time for epoch backfill and ledger replay.
 
-**Preview limitation** — This stable pair targets protocol 11. It cannot follow Preview past the [protocol 12 fork](https://github.com/IntersectMBO/cardano-node/releases/tag/12.0.1). If you need a live Preview tip, defer that upgrade until a compatible stable release is available. The [Dijkstra network](../DIJKSTRA.md) is a separate chain with its own genesis.
+**Preview limitation** — These stable versions target protocol 11. If Preview requires a newer protocol, wait for a compatible stable release before upgrading.
 
 ## Prepare
 
@@ -75,4 +75,4 @@ The trigger should target `epoch_state`. Check that the Koios tip agrees with th
 
 ## Rollback
 
-Stop the same services. Restore the matching database, LSM state, node data and configuration from the backup before restarting the old versions. Check out the previous revision, update the submodule and rebuild Koios. Switching image tags alone cannot reverse migrations. A pre-Dijkstra node can only follow Preview up to the fork.
+Stop the same services. Restore the matching database, LSM state, node data and configuration from the backup before restarting the old versions. Check out the previous revision, update the submodule and rebuild Koios. Switching image tags alone cannot reverse migrations.

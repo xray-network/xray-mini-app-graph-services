@@ -93,11 +93,6 @@ populate_genesis_table() {
   ALGENESIS="$(jq -c . <"${ALONZO_GENESIS_JSON}")"
 
   insert_genesis_table_data "${ALGENESIS}" "${SHGENESIS[@]}"
-  if [[ $NETWORK == dijkstra ]]; then
-    psql "$PGDATABASE" -Xq -v ON_ERROR_STOP=1 -c "
-      INSERT INTO grest.era_map VALUES
-      ('Basho', 'Dijkstra', 12, 0, 'Leios', 'Ouroboros Linear Leios', 'Dijkstra HF')" || err_exit "Failed to register Dijkstra"
-  fi
 }
 
 setup_cron_jobs() {

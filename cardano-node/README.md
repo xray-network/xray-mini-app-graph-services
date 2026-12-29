@@ -2,6 +2,8 @@
 
 Runs a Cardano node and exposes the socket and data volumes used by the rest of the stack.
 
+For the separate hard-fork testnet, follow the [Dijkstra setup](../DIJKSTRA.md). Existing preprod and preview deployments use the [stable upgrade guide](../cardano-db-sync/UPGRADE.md).
+
 ## Setup
 
 1. Copy the example environment file:

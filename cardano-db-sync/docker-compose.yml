@@ -1,29 +1,33 @@
 services:
   cardano-db-sync:
-    image: ghcr.io/intersectmbo/cardano-db-sync:13.7.1.0
+    image: ghcr.io/intersectmbo/cardano-db-sync:13.8.0.0
     container_name: cardano-db-sync-${NETWORK}-${ID}
     security_opt:
       - seccomp:unconfined
     entrypoint:
       - sh
-      - -c
+      - -ec
       - |
-        export PGPASSWORD="$POSTGRES_PASSWORD"
-        if [ "$(psql \
-          -h "$POSTGRES_HOST" \
-          -p "$POSTGRES_PORT" \
-          -U "$POSTGRES_USER" \
-          -d postgres \
-          -tAc "SELECT COUNT(*) FROM pg_database WHERE datname='$POSTGRES_DB'")" = "0" ]
-        then
-          createdb \
-            -h "$POSTGRES_HOST" \
-            -p "$POSTGRES_PORT" \
-            -U "$POSTGRES_USER" \
-            "$POSTGRES_DB"
+        export PGHOST="$$POSTGRES_HOST" PGPORT="$$POSTGRES_PORT"
+        export PGUSER="$$POSTGRES_USER" PGPASSWORD="$$POSTGRES_PASSWORD"
+        expected=$$(jq -er .NetworkName /config/config.json)
+        exists=$$(psql -XAt -d postgres -v ON_ERROR_STOP=1 -v db="$$POSTGRES_DB" <<'SQL'
+        SELECT 1 FROM pg_database WHERE datname = :'db';
+        SQL
+        )
+        if [ -z "$$exists" ]; then
+          createdb -- "$$POSTGRES_DB"
         fi
-        exec "$(cat /nix/var/nix/profiles/default/bin/entrypoint 2>/dev/null || \
-          find /nix/store -name entrypoint -type f | head -1)" "$@"
+        # Check existing data before db-sync applies migrations.
+        has_meta=$$(psql -XAt -d "$$POSTGRES_DB" -c "SELECT to_regclass('public.meta') IS NOT NULL")
+        if [ "$$has_meta" = t ]; then
+          network=$$(psql -XAt -d "$$POSTGRES_DB" -c 'SELECT network_name FROM public.meta')
+          if [ -n "$$network" ] && [ "$$network" != "$$expected" ]; then
+            echo "Database belongs to $$network. Check NETWORK and POSTGRES_DB before upgrading." >&2
+            exit 1
+          fi
+        fi
+        exec /bin/entrypoint "$@"
       - --
     command:
       - "--config"

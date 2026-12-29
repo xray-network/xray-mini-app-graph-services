@@ -2,6 +2,8 @@
 
 Syncs chain data into PostgreSQL for the services that query Cardano data.
 
+For an existing preprod or preview deployment, follow the [testnet upgrade guide](UPGRADE.md) before starting the new images.
+
 ## Setup
 
 1. Start [postgres](../postgres/README.md) and [cardano-node](../cardano-node/README.md) first.

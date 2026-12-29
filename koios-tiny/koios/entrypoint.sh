@@ -25,8 +25,12 @@ check_db_status() {
   if [[ -z ${PGPASSFILE} || ! -f "${PGPASSFILE}" ]]; then
     err_exit "PGPASSFILE env variable not set or pointing to a non-existing file: ${PGPASSFILE}\n ${DOCS_URL}/Build/dbsync"
   fi
-  if [[ "$(psql -qtAX -d ${PGDATABASE} -c "SELECT protocol_major FROM public.param_proposal WHERE protocol_major > 4 ORDER BY protocol_major DESC LIMIT 1" 2>/dev/null)" == "" ]]; then
-    return 1
+  # Check the migrated database before resetting any existing Koios objects.
+  if [[ $(psql -XqtA -d "$PGDATABASE" -c "
+      SELECT network_name FROM public.meta
+      WHERE (SELECT stage_two FROM public.schema_version) >= 52
+        AND EXISTS (SELECT FROM public.epoch_param WHERE protocol_major >= 5)") != "$NETWORK" ]]; then
+    err_exit "Expected $NETWORK after db-sync migrations (stage_two >= 52) and Alonzo sync. Check POSTGRES_DB and db-sync logs."
   fi
 
   return 0
@@ -39,11 +43,6 @@ register_pg_cardano() {
 }
 
 reset_grest_schema() {
-  printf "\nKilling related PSQL cron jobs..."
-  psql "${PGDATABASE}" -qt -c "SELECT PG_CANCEL_BACKEND(pid) FROM pg_stat_activity WHERE usename='${POSTGRES_USER}' AND application_name = 'psql' AND query NOT LIKE '%pg_stat_activity%';" &>/dev/null
-  psql "${PGDATABASE}" -qt -c "SELECT PG_TERMINATE_BACKEND(pid) FROM pg_stat_activity WHERE usename='${POSTGRES_USER}' AND application_name = 'psql' AND query NOT LIKE '%pg_stat_activity%';" &>/dev/null
-  printf "\n  Done!"
-
   printf "\nResetting grest schema if exists from previous installations..."
   local reset_sql_url="${RPC_SCRIPTS_DIR}/db-scripts/reset_grest.sql"
   if ! reset_sql=$(< $reset_sql_url); then
@@ -94,6 +93,11 @@ populate_genesis_table() {
   ALGENESIS="$(jq -c . <"${ALONZO_GENESIS_JSON}")"
 
   insert_genesis_table_data "${ALGENESIS}" "${SHGENESIS[@]}"
+  if [[ $NETWORK == dijkstra ]]; then
+    psql "$PGDATABASE" -Xq -v ON_ERROR_STOP=1 -c "
+      INSERT INTO grest.era_map VALUES
+      ('Basho', 'Dijkstra', 12, 0, 'Leios', 'Ouroboros Linear Leios', 'Dijkstra HF')" || err_exit "Failed to register Dijkstra"
+  fi
 }
 
 setup_cron_jobs() {
@@ -137,6 +141,9 @@ deploy_rpc() {
     return 0
   fi
 
+  # Since db-sync 13.7.2.1, public.epoch is a read-only view.
+  [[ $rpc_sql_path == */epoch/epoch_summary_corrections_update.sql ]] && return 0
+
   local rpc_sql=$(< $rpc_sql_path)
 
   printf "\n      Deploying Function :   \e[32m$(basename ${rpc_sql_path})\e[0m"
@@ -174,9 +181,6 @@ deploy_query_updates() {
 
 deploy_koios() {
   check_db_status
-  if [[ $? -eq 1 ]]; then
-    err_exit "Please wait for Cardano DBSync to populate PostgreSQL DB at least until Alonzo fork"
-  fi
 
   register_pg_cardano
   reset_grest_schema
